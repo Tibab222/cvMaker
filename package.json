@@ -10,6 +10,9 @@
     "build:mcp": "esbuild mcp-bridge/cvmaker-mcp.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist-mcp/cvmaker-mcp.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
+    "test": "vitest run --project electron --project react",
+    "test:watch": "vitest --project electron --project react",
+    "test:db": "node scripts/test-db.mjs",
     "preview": "vite preview",
     "rebuild": "electron-rebuild -f",
     "start": "npm run rebuild && npm run build:mcp && electron-forge start",
@@ -76,6 +79,8 @@
     "@electron/fuses": "^1.8.0",
     "@electron/rebuild": "^4.0.3",
     "@eslint/js": "^9.39.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/adm-zip": "^0.5.8",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.12.2",
@@ -89,12 +94,14 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
+    "jsdom": "^31.0.1",
     "node-gyp": "^12.2.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.56.1",
     "vite": "^8.0.0",
     "vite-plugin-electron": "^0.29.1",
     "vite-plugin-electron-renderer": "^0.14.6",
+    "vitest": "^5.1.1",
     "wait-on": "^9.0.4"
   }
 }

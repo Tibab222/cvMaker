@@ -33,3 +33,6 @@ perso.md
 .claude
 .env
 /navigator_extension/.env
+# local tooling
+scripts/record-demo.ps1
+test-issues.md
