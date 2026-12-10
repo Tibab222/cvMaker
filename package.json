@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.2.1",
   "type": "module",
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0"
+  },
   "main": "dist-electron/main.dev.mjs",
   "scripts": {
     "dev": "npm run build:mcp && vite",
