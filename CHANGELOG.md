@@ -1,0 +1,45 @@
+# Changelog
+
+Notable changes per release. Downloads are on the [Releases page](https://github.com/Tibab222/cvMaker/releases).
+
+## 0.3.0
+
+### New
+
+- **Claude integration (MCP).** Connect Claude Desktop in one click from Settings, or Claude Code with one command. Claude reads your profile and pipeline, analyzes offers, records applications and drafts tailored resumes in the app, with ready-made prompts. You choose what it can read or change. See [docs/mcp.md](docs/mcp.md).
+- **Job discovery.** A daily search on Adzuna and company boards (Greenhouse, Lever, Ashby), ranked against your profile, in a new Opportunities queue.
+- **Resume vault.** Import the PDF resumes you already have; CV Maker ranks them against any offer.
+- **Answer bank.** The browser extension remembers the answers you give on application forms and suggests them on the next ones, even when the question is worded differently.
+- **Interview prep.** A questions library with your prepared answers, linked to each hiring process, exportable to PDF, Word or Excel.
+- **Career timeline.** Your journey at a glance: roles, projects, skills and years of experience.
+- **Multiple resume templates.** Pick a built-in design or import your own `.cvm` template ([guide](docs/templates.md)).
+- **Firefox extension**, alongside Chrome. Saving an offer from the extension now tracks the application automatically.
+- **Matched and missing keywords** shown on each experience and project when you tailor a resume (#106).
+- **Tailored resume tab** in the application drawer, with a preview of the exported PDF (#87).
+- **Cover letters** are saved, and you can add paragraphs (#98, #100).
+- **Delete an application** from the dashboard (#93, #94).
+- **Status button** in the resume editor toolbar (#105).
+
+### Improved
+
+- Better keyword extraction and offer analysis (#103).
+- Sorting by last modified and date formatting (#99).
+- The Windows installer is about a third smaller (217 MB instead of 323 MB).
+- macOS install instructions for the unsigned app (#108).
+
+### For contributors
+
+- Tests with Vitest, run in CI on every pull request.
+- Issue and pull request templates, a [code of conduct](CODE_OF_CONDUCT.md) and an [architecture overview](ARCHITECTURE.md).
+- Node.js 22.22 or later is required to build.
+
+Thanks to @Abhishek84313, @DYNOSuprovo, @Tanmaypatil-25, @UK0724 and @vihaanraina6 for their contributions to this release.
+
+## 0.2.1
+
+- Profile photo in the left menu
+- Summary bullet point options on the resume
+- Job salary information
+- Back button on profile creation
+- Generate resume button directly on the resume page
+- Build for Intel Macs
