@@ -18,23 +18,23 @@
 
 ## Why
 
-- 🎯 **One profile, a tailored resume per offer.** The app picks your most relevant experiences and bullets, you check and export.
-- 🔒 **100% local.** Your profile, applications and offers stay on your computer. Matching runs offline.
-- 💸 **Free and open source.** No account, no paywall, MIT license.
+- **One profile, a tailored resume per offer.** The app picks your most relevant experiences and bullets, you check and export.
+- **100% local.** Your profile, applications and offers stay on your computer. Matching runs offline.
+- **Free and open source.** No account, no paywall, MIT license.
 
 ## Features
 
 | | |
 | --- | --- |
-| 📝 **Resume builder** | Master profile → tailored resume → clean PDF. Show or hide any section or bullet. |
-| 🧠 **Offer matching** | Match score, skills you have and lack, best evidence from your profile. Semantic search runs locally. |
-| 📊 **Pipeline** | Kanban from backlog to offer, timeline, reminders, response and interview rates. |
-| 🔎 **Job discovery** | Daily search on Adzuna and company boards (Greenhouse, Lever, Ashby), ranked against your profile. |
-| 🧩 **Browser extension** | Save offers from LinkedIn, Indeed, Workday… in one click, autofill application forms. Chrome & Firefox. |
-| 🎤 **Interview prep** | Questions library, your prepared answers, linked to each hiring process. |
-| ✉️ **Cover letters** | Generated from the offer and your profile. |
-| 🎨 **Templates** | Built-in designs, or make your own `.cvm` template ([guide](docs/templates.md)). |
-| 🤖 **Claude integration** | Claude reads your profile and pipeline and drafts resumes in the app ([below](#use-it-with-claude)). |
+| **Resume builder** | Master profile → tailored resume → clean PDF. Show or hide any section or bullet. |
+| **Offer matching** | Match score, skills you have and lack, best evidence from your profile. Semantic search runs locally. |
+| **Pipeline** | Kanban from backlog to offer, timeline, reminders, response and interview rates. |
+| **Job discovery** | Daily search on Adzuna and company boards (Greenhouse, Lever, Ashby), ranked against your profile. |
+| **Browser extension** | Save offers from LinkedIn, Indeed, Workday… in one click, autofill application forms. Chrome & Firefox. |
+| **Interview prep** | Questions library, your prepared answers, linked to each hiring process. |
+| **Cover letters** | Generated from the offer and your profile. |
+| **Templates** | Built-in designs, or make your own `.cvm` template ([guide](docs/templates.md)). |
+| **Claude integration** | Claude reads your profile and pipeline and drafts resumes in the app ([below](#use-it-with-claude)). |
 
 ## Get started
 
@@ -112,7 +112,7 @@ navigator_extension/   browser extension
 
 Ideas, bugs and PRs are welcome. Start with a [good first issue](https://github.com/Tibab222/cvMaker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or open your own.
 
-⭐ If CV Maker helps your job search, a star helps others find it.
+If CV Maker helps your job search, a star helps others find it.
 
 ## License
 
