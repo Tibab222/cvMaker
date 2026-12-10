@@ -19,7 +19,7 @@ Look at the [Issues](https://github.com/Tibab222/cvMaker/issues) tab. We use spe
 Before starting to code, please **leave a comment on the issue** so we can assign it to you and avoid duplicate work!
 
 ### 2. Project Layout Reminders
-To keep the codebase clean, please respect our boundaries:
+[ARCHITECTURE.md](ARCHITECTURE.md) maps every folder and service, and shows how to add an IPC call. In short:
 * 🖥️ **Electron / Backend:** `electron/services/` (Vector DB, local extraction logic).
 * ⚛️ **Frontend UI:** `src/components/` (React components, layouts, Tailwind styles). Note: `src/` is the source for everything related to frontend.
 * 🔄 **Shared Types:** `shared/` (Interfaces used by both IPC sides).
@@ -45,9 +45,9 @@ We use [Vitest](https://vitest.dev). Run `npm test` once, or `npm run test:watch
 3. Code your changes (ensure your dev environment runs smoothly with `npm run dev`), and run `npm test`.
 4. **Document your work:** If your feature adds new services or modifies existing IPC endpoints, please add clear code comments or update the README.md.
 5. Commit your changes cleanly.
-6. Push to your branch and open a **Pull Request (PR)** against the `main` branch.
+6. Push to your branch and open a **Pull Request (PR)** against the `main` branch. The PR template lists what to check before asking for review.
 
 ## Code of Conduct & Communication
-This project is maintained with a mindset of mentorship and learning. Be kind, helpful, and open to feedback. There is no such thing as a perfect codebase, we are all here to learn and build a cool product together!
+This project is maintained with a mindset of mentorship and learning. Be kind, helpful, and open to feedback. There is no such thing as a perfect codebase, we are all here to learn and build a cool product together! By taking part, you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 **Need to chat?** If you have questions about the architecture, want to bounce an idea before coding, or just want to sync up, feel free to open a GitHub Discussion or reach out directly on Discord: `tibabb`

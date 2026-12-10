@@ -106,11 +106,11 @@ navigator_extension/   browser extension
 
 ## Docs
 
-[Claude / MCP](docs/mcp.md) · [Templates](docs/templates.md) · [Browser extension](navigator_extension/readme.md) · [Contributing](CONTRIBUTING.md)
+[Architecture](ARCHITECTURE.md) · [Claude / MCP](docs/mcp.md) · [Templates](docs/templates.md) · [Browser extension](navigator_extension/readme.md) · [Contributing](CONTRIBUTING.md)
 
 ## Contribute
 
-Ideas, bugs and PRs are welcome. Start with a [good first issue](https://github.com/Tibab222/cvMaker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or open your own.
+Ideas, bugs and PRs are welcome. Start with a [good first issue](https://github.com/Tibab222/cvMaker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or open your own. [ARCHITECTURE.md](ARCHITECTURE.md) shows where things live.
 
 If CV Maker helps your job search, a star helps others find it.
 

@@ -1,0 +1,62 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report it. Please remove any personal data (resume content, emails) from screenshots and logs.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a profile
+        2. Paste an offer in the CV Maker tab
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CV Maker version
+      description: The release you downloaded, or "dev" if you run from source.
+      placeholder: v0.2.1
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Resume editor / PDF export
+        - Offer matching / keywords
+        - Pipeline / dashboard
+        - Job discovery (Opportunities)
+        - Browser extension
+        - Claude / MCP
+        - AI features (Ollama, Gemini)
+        - Install / update
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Optional. Screenshots, or the terminal output if you run from source.
