@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="CV Maker: dashboard, job offers queue, then a resume tailored to a pasted offer" width="100%" />
+  <img src="docs/demo.gif" alt="CV Maker demo: track applications, rank new offers against your profile, paste an offer and tailor your resume" width="100%" />
 </p>
 
 ## Why
