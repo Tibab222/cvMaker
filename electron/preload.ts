@@ -10,6 +10,7 @@ import { RewriteResumeOptions } from "../shared/RewriteResume.type";
 import type { VaultImportPayload, VaultOffer } from "../shared/vault.types";
 import type { SavedAnswerDto } from "../shared/answers.types";
 import type { InterviewQuestionDto, QuestionsExportRequest } from "../shared/interviewQuestions.types";
+import type { McpPermissions } from "../shared/mcp.types";
 import { AdzunaQuery, DiscoveredJobStatus, DiscoveryRunStatus, DiscoverySettings } from "../shared/discovery.types";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -73,6 +74,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   getApplicationWithTimeline: (applicationId: string) => ipcRenderer.invoke('get-application-with-timeline', applicationId) as Promise<ApplicationWithEvents | null>,
   updateApplicationStatus: (applicationId: string, newStatus: JobApplicationStatus, note?: string) => ipcRenderer.invoke('update-application-status', applicationId, newStatus, note) as Promise<void>,
+  setEditorSession: (applicationId: string | null) => ipcRenderer.send('editor-session', applicationId),
   getCVSession: (applicationId: string) => ipcRenderer.invoke('get-CV-session', applicationId) as Promise<CVSessionDataDTO | null>,
   openResumeFolder: (applicationId: string) => ipcRenderer.invoke('open-resume-folder', applicationId) as Promise<boolean>,
   getResumePdf: (applicationId: string) => ipcRenderer.invoke('get-resume-pdf', applicationId) as Promise<Uint8Array | null>,
@@ -102,6 +104,12 @@ contextBridge.exposeInMainWorld('api', {
     reveal: (id: string) => ipcRenderer.invoke('vault:reveal', id),
     match: (offer: VaultOffer, limit?: number) => ipcRenderer.invoke('vault:match', offer, limit),
   },
+  mcp: {
+    status: () => ipcRenderer.invoke('mcp:status'),
+    setPermissions: (changes: Partial<McpPermissions>) => ipcRenderer.invoke('mcp:set-permissions', changes),
+    connectClaudeDesktop: () => ipcRenderer.invoke('mcp:connect-claude-desktop'),
+    disconnectClaudeDesktop: () => ipcRenderer.invoke('mcp:disconnect-claude-desktop'),
+  },
   templates: {
     list: () => ipcRenderer.invoke('templates:list'),
     import: (reservedIds: string[]) => ipcRenderer.invoke('templates:import', reservedIds),
@@ -123,6 +131,11 @@ contextBridge.exposeInMainWorld('api', {
     remove: (id: string) => ipcRenderer.invoke('interview-questions:remove', id),
     export: (request: QuestionsExportRequest) => ipcRenderer.invoke('interview-questions:export', request),
     openExport: () => ipcRenderer.invoke('interview-questions:open-export'),
+    onChanged: (callback: () => void) => {
+      const subscription = () => callback();
+      ipcRenderer.on('interview-questions:changed', subscription);
+      return () => ipcRenderer.removeListener('interview-questions:changed', subscription);
+    },
   },
   discovery: {
     listSources: () => ipcRenderer.invoke('discovery:list-sources'),

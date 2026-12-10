@@ -3,12 +3,24 @@ const { FusesPlugin } = require('@electron-forge/plugin-fuses');
 const { FuseV1Options, FuseVersion } = require('@electron/fuses');
 const { version } = require('./package.json');
 
+// The app runs from the Vite builds; node_modules is there for the externalized native modules.
+// Assets and the MCP bridge are copied as extraResource.
+const SHIPPED = ['/package.json', '/dist', '/dist-electron', '/node_modules'];
+const otherPlatformBinaries = new RegExp(`^/node_modules/onnxruntime-node/bin/napi-v3/(?!${process.platform}(/|$))`);
+
+function shipped(file) {
+  if (!file) return true;
+  if (/^\/node_modules\/\.(bin|vite|cache)(\/|$)/.test(file) || otherPlatformBinaries.test(file)) return false;
+  return SHIPPED.some((entry) => file === entry || file.startsWith(`${entry}/`));
+}
+
 module.exports = {
   packagerConfig: {
     appBundleId: 'com.electron.cv-maker',
     icon: path.resolve(__dirname, 'assets/logo'),
     extraResource: [
-      path.resolve(__dirname, 'assets')
+      path.resolve(__dirname, 'assets'),
+      path.resolve(__dirname, 'dist-mcp')
     ],
     asar: {
       unpack: [
@@ -18,14 +30,7 @@ module.exports = {
         '**/onnxruntime-node/**/*'
       ],
     },
-    ignore: [
-      /^\/binding\.gyp/,
-      ...(process.platform === 'darwin'
-      ? [
-          /node_modules\/onnxruntime-node\/bin\/napi-v3\/(linux|win32)/
-        ]
-      : []),
-    ],
+    ignore: (file) => !shipped(file),
   },
   rebuildConfig: {},
   makers: [

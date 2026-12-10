@@ -1,4 +1,5 @@
 import { ProfilesData } from '../shared/profilesData.interface';
+import type { McpConnectResult, McpPermissions, McpStatus } from '../shared/mcp.types';
 import { UserConfig } from '../electron/services/config/UserConfig.interface';
 import { SystemRecommendations } from '../shared/SystemRecommendation';
 import { OnProgressCallback } from '../shared/OllamaDownloadStatus';
@@ -57,6 +58,7 @@ declare global {
       addPastApplication: (dto: PastApplicationDto) => Promise<PastApplicationResult>;
       /** The browser extension recorded an application. Returns the unsubscribe function. */
       onApplicationsChanged: (callback: (event: ApplicationsChangedEvent) => void) => () => void;
+      setEditorSession: (applicationId: string | null) => void;
       updateApplicationStatus: (id: string, newStatus: JobApplicationStatus) => Promise<JobApplicationStatus | null>;
       getApplicationWithTimeline: (applicationId: string) => Promise<ApplicationWithEvents | null>;
       getCVSession: (applicationId: string) => Promise<CVSessionDataDTO | null>;
@@ -86,6 +88,13 @@ declare global {
         reveal: (id: string) => Promise<boolean>;
         match: (offer: VaultOffer, limit?: number) => Promise<VaultMatch[]>;
       };
+      /** What AI assistants such as Claude can use through the MCP server, and their connection. */
+      mcp: {
+        status: () => Promise<McpStatus>;
+        setPermissions: (changes: Partial<McpPermissions>) => Promise<McpPermissions>;
+        connectClaudeDesktop: () => Promise<McpConnectResult>;
+        disconnectClaudeDesktop: () => Promise<McpConnectResult>;
+      };
       /** Resume templates (.cvm) imported by the user. */
       templates: {
         list: () => Promise<UserTemplateFile[]>;
@@ -114,6 +123,8 @@ declare global {
         export: (request: QuestionsExportRequest) => Promise<QuestionsExportResult>;
         /** Opens the file exported last. */
         openExport: () => Promise<boolean>;
+        /** The library changed outside the window (Claude saved prep); returns the unsubscribe. */
+        onChanged: (callback: () => void) => () => void;
       };
       discovery: {
         listSources: () => Promise<JobSource[]>;

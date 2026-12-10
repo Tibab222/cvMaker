@@ -2,6 +2,7 @@ import type Database from "better-sqlite3";
 import {
     DEFAULT_DISCOVERY_SETTINGS,
     DiscoveredJob,
+    DiscoveredJobOrigin,
     DiscoveredJobStatus,
     DiscoveryRunStatus,
     AdzunaQuery,
@@ -30,6 +31,7 @@ import {
     verifyAdzunaCredentials,
 } from "./adzuna";
 import { buildProfileSignals, hasProfileContent, matchesFilters, ProfileSignals, scoreJob, JobScore } from "./scoring";
+import { foldText } from "../../utils/text";
 
 /**
  * Background job search: reads the public boards the user follows, keeps the offers that pass the filters,
@@ -54,6 +56,11 @@ export interface DiscoveryDeps {
         set: (credentials: AdzunaCredentials | null) => void;
     };
     now?: () => Date;
+}
+
+export interface SavedOfferSource {
+    origin: Exclude<DiscoveredJobOrigin, "board">;
+    addedBy?: string;
 }
 
 interface ScoringContext {
@@ -119,13 +126,12 @@ const parseDbTime = (value: unknown): number | null => {
     return Number.isNaN(time) ? null : time;
 };
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 const LEGAL_WORDS = new Set(["inc", "ltd", "llc", "corp", "corporation", "company", "co", "group", "sa", "sas", "gmbh", "plc", "the", "limited"]);
 const TITLE_SMALL_WORDS = new Set(["a", "an", "the", "of", "and", "or", "for", "in", "at", "to", "de", "des", "du", "la", "le", "et", "en", "h", "f", "m", "x"]);
 
 /** "Bank of Montreal Inc." and "bank of montréal" are the same; "Shopify" is in "Shopify Canada". */
 export function sameCompany(a: string, b: string): boolean {
-    const words = (text: string) => fold(text).split(/[^a-z0-9]+/).filter((word) => word && !LEGAL_WORDS.has(word));
+    const words = (text: string) => foldText(text).split(/[^a-z0-9]+/).filter((word) => word && !LEGAL_WORDS.has(word));
     const left = words(a).join(" ");
     const right = words(b).join(" ");
     if (!left || !right) return false;
@@ -136,7 +142,7 @@ export function sameCompany(a: string, b: string): boolean {
 
 /** Share of the title words two titles have in common (by the longer one): 1 for the same title. */
 export function wordOverlap(a: string, b: string): number {
-    const words = (text: string) => new Set(fold(text).split(/[^a-z0-9+#]+/).filter((word) => word && !TITLE_SMALL_WORDS.has(word)));
+    const words = (text: string) => new Set(foldText(text).split(/[^a-z0-9+#]+/).filter((word) => word && !TITLE_SMALL_WORDS.has(word)));
     const left = words(a);
     const right = words(b);
     if (!left.size || !right.size) return 0;
@@ -577,8 +583,11 @@ export class DiscoveryManager {
         this.emitJobsChanged();
     }
 
-    /** An offer the user picked while browsing: queued as shortlisted, scored right away. */
-    public async addFromExtension(payload: JobOfferPayload): Promise<{ id: number; score: number | null; duplicate: boolean }> {
+    /** An offer picked while browsing or by an AI assistant: queued as shortlisted, scored right away. */
+    public async addSavedOffer(
+        payload: JobOfferPayload,
+        from: SavedOfferSource = { origin: "extension" },
+    ): Promise<{ id: number; score: number | null; duplicate: boolean }> {
         const db = this.deps.getDb();
         const url = payload.url ? normalizeUrl(payload.url) : null;
         const key = url ? `url:${url}` : `manual:${payload.company}|${payload.title}`.toLowerCase();
@@ -606,7 +615,7 @@ export class DiscoveryManager {
             postedAt: null,
         };
         const score = context ? await this.score(job, context) : null;
-        const id = this.insertJob(db, job, { key, sourceId: null, origin: "extension", status: DiscoveredJobStatus.SHORTLISTED, score });
+        const id = this.insertJob(db, job, { key, sourceId: null, origin: from.origin, addedBy: from.addedBy, status: DiscoveredJobStatus.SHORTLISTED, score });
         this.emitJobsChanged();
         return { id, score: score?.score ?? null, duplicate: false };
     }
@@ -614,15 +623,16 @@ export class DiscoveryManager {
     private insertJob(
         db: Database.Database,
         job: NormalizedJob,
-        meta: { key: string; sourceId: number | null; origin: "board" | "extension"; status: DiscoveredJobStatus; score: JobScore | null },
+        meta: { key: string; sourceId: number | null; origin: DiscoveredJobOrigin; addedBy?: string; status: DiscoveredJobStatus; score: JobScore | null },
     ): number {
         const result = db.prepare(`
             INSERT INTO discovered_jobs
-                (source_id, origin, external_key, company, title, location, remote, url, description, salary, posted_at, score, matched_keywords, missing_keywords, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (source_id, origin, added_by, external_key, company, title, location, remote, url, description, salary, posted_at, score, matched_keywords, missing_keywords, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
             meta.sourceId,
             meta.origin,
+            meta.addedBy ?? null,
             meta.key,
             job.company,
             job.title,
@@ -662,7 +672,13 @@ export class DiscoveryManager {
         return { signals, language: profile.profile.language, profileVector };
     }
 
-    private score(job: NormalizedJob, context: ScoringContext): Promise<JobScore> {
+    /** Any offer, scored the way the queue is; null without a profile to compare with. */
+    public async scoreOffer(job: { title: string; description: string }): Promise<JobScore | null> {
+        const context = await this.createScoringContext();
+        return context ? this.score(job, context) : null;
+    }
+
+    private score(job: { title: string; description: string }, context: ScoringContext): Promise<JobScore> {
         return scoreJob(job, context.signals, {
             extractKeywords: (text) => this.deps.extractKeywords(text, context.language),
             embed: this.deps.embed ?? undefined,

@@ -20,7 +20,8 @@ import { ProfileService } from './services/ProfileService';
 import { rewriteResume } from './functions/rewriteResume';
 import { JobApplicationManager } from './services/jobApplications/jobApplicationManager';
 import { ApplicationDetailsDto, ApplicationEditDto, CVSessionDataDTO, JobApplicationStatus, NewApplicationEventDto, PastApplicationDto, PastApplicationResult } from '../shared/jobApplications.type';
-import { offerKeywords, offerKeywordsIn, profileLanguage } from './functions/offerKeywords';
+import { offerKeywordsIn, profileLanguage } from './functions/offerKeywords';
+import { addPastApplication } from './functions/recordApplication';
 import { generateCoverLetter } from './functions/generateCoverLetter';
 import { getDiscoveryManager } from './services/discovery';
 import { getVaultManager } from './services/vault';
@@ -31,6 +32,8 @@ import { getInterviewQuestions } from './services/interviewQuestions';
 import type { InterviewQuestion, InterviewQuestionDto, InterviewQuestionResult, QuestionsExportRequest } from '../shared/interviewQuestions.types';
 import { exportQuestions, openLastExport } from './services/interviewQuestions/exportQuestions';
 import type { VaultImportPayload, VaultImportResult, VaultOffer } from '../shared/vault.types';
+import { setEditorSession } from './services/editorSession';
+import { connectClaudeDesktop, disconnectClaudeDesktop, mcpStatus, refreshMcp, saveMcpPermissions } from './mcp';
 import { AddSourceResult, AdzunaConnectResult, AdzunaQuery, DiscoveredJobStatus, DiscoverySettings } from '../shared/discovery.types';
 
 /** Pushes an event to every open window (the discovery runs in the background, not for one request). */
@@ -207,17 +210,7 @@ export function registerIpcHandlers() {
     });
     ipcMain.handle('add-past-application', async (event, dto: PastApplicationDto): Promise<PastApplicationResult> => {
         try {
-            // a real application: it belongs in the market stats like the offers tailored in the editor
-            const keywords = await offerKeywords(dto?.description);
-            const application = JobApplicationManager.getInstance().addPastApplication(dto, keywords);
-            // made for an offer of the Opportunities queue: it leaves the queue
-            try {
-                const offer = getDiscoveryManager().findOfferFor({ url: dto.url, company: dto.company, title: dto.title });
-                if (offer) getDiscoveryManager().markApplied(offer.id, application.id);
-            } catch (error) {
-                console.warn("[applications] Could not link the offer:", error);
-            }
-            return { ok: true, application };
+            return { ok: true, application: (await addPastApplication(dto)).application };
         } catch (error) {
             return { ok: false, error: error instanceof Error ? error.message : String(error) };
         }
@@ -228,6 +221,7 @@ export function registerIpcHandlers() {
     ipcMain.handle('update-application-status', (event, applicationId: string, newStatus: JobApplicationStatus, note?: string) => {
         return JobApplicationManager.getInstance().updateStatus(applicationId, newStatus as JobApplicationStatus, note);
     });
+    ipcMain.on('editor-session', (_event, applicationId: unknown) => setEditorSession(applicationId));
     ipcMain.handle('get-CV-session', (event, applicationId: string) => {
         return JobApplicationManager.getInstance().getCVSession(applicationId);
     });
@@ -340,6 +334,15 @@ export function registerIpcHandlers() {
     // Resume templates (.cvm): the user templates folder; built-in ones ship with the renderer
     const templates = TemplateManager.getInstance();
     ipcMain.handle('templates:list', () => templates.list());
+    ipcMain.handle('mcp:status', () => mcpStatus());
+    ipcMain.handle('mcp:set-permissions', (event, changes: unknown) => {
+        const permissions = saveMcpPermissions(changes);
+        refreshMcp();
+        return permissions;
+    });
+    ipcMain.handle('mcp:connect-claude-desktop', () => connectClaudeDesktop());
+    ipcMain.handle('mcp:disconnect-claude-desktop', () => disconnectClaudeDesktop());
+
     ipcMain.handle('templates:import', (event, reservedIds: string[]) => templates.importFromDialog(Array.isArray(reservedIds) ? reservedIds : []));
     ipcMain.handle('templates:remove', (event, fileName: string) => templates.remove(fileName));
     ipcMain.handle('templates:export', (event, source: string, suggestedName: string) => templates.exportToDialog(source, suggestedName));

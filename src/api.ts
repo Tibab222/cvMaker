@@ -1,6 +1,7 @@
 import type { AIAnalysisStatus } from "@shared/AIAnalysisStatus";
 import type { CoverLetterStatusPayload, GenerateCoverLetterDTO } from "@shared/CoverLetter.types";
 import type { Experience } from "@shared/Experience.interface";
+import type { McpPermissions } from "@shared/mcp.types";
 import type { JobOfferPayload } from "@shared/Extension.types";
 import type { ApplicationDetailsDto, ApplicationEditDto, ApplicationsChangedEvent, CVSessionDataDTO, JobApplicationStatus, NewApplicationEventDto, PastApplicationDto } from "@shared/jobApplications.type";
 import type { OnProgressCallback } from "@shared/OllamaDownloadStatus";
@@ -49,6 +50,7 @@ export const api = {
     addPastApplication: (dto: PastApplicationDto) => window.api.addPastApplication(dto),
     updateApplicationStatus: async (id: string, newStatus: JobApplicationStatus) => { return await window.api.updateApplicationStatus(id, newStatus) },
     getApplicationWithTimeline: async (applicationId: string) => { return await window.api.getApplicationWithTimeline(applicationId) },
+    setEditorSession: (applicationId: string | null) => window.api.setEditorSession(applicationId),
     getCVSession: async (applicationId: string) => { return await window.api.getCVSession(applicationId) },
     openResumeFolder: async (applicationId: string) => { return await window.api.openResumeFolder(applicationId) },
     getResumePdf: async (applicationId: string) => { return await window.api.getResumePdf(applicationId) },
@@ -74,6 +76,12 @@ export const api = {
         reveal: (id: string) => window.api.vault.reveal(id),
         match: (offer: VaultOffer, limit?: number) => window.api.vault.match(offer, limit),
     },
+    mcp: {
+        status: () => window.api.mcp.status(),
+        setPermissions: (changes: Partial<McpPermissions>) => window.api.mcp.setPermissions(changes),
+        connectClaudeDesktop: () => window.api.mcp.connectClaudeDesktop(),
+        disconnectClaudeDesktop: () => window.api.mcp.disconnectClaudeDesktop(),
+    },
     templates: {
         list: () => window.api.templates.list(),
         import: (reservedIds: string[]) => window.api.templates.import(reservedIds),
@@ -95,6 +103,7 @@ export const api = {
         remove: (id: string) => window.api.interviewQuestions.remove(id),
         export: (request: QuestionsExportRequest) => window.api.interviewQuestions.export(request),
         openExport: () => window.api.interviewQuestions.openExport(),
+        onChanged: (callback: () => void) => window.api.interviewQuestions.onChanged(callback),
     },
     discovery: {
         listSources: () => window.api.discovery.listSources(),

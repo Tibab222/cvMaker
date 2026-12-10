@@ -97,14 +97,16 @@ export interface BrowserApplicationResult {
     application: Application;
 }
 
-/** Main -> renderer: applications changed outside the renderer (the extension recorded one). */
+/** Main -> renderer: applications changed outside the renderer (the extension or Claude). */
 export interface ApplicationsChangedEvent {
-    source: "extension";
-    action: BrowserApplicationResult["action"];
+    source: "extension" | "claude";
+    action: BrowserApplicationResult["action"] | "updated";
     title: string;
     company: string;
     /** Made for an offer of the Opportunities queue (now marked applied there). */
     fromOffer?: boolean;
+    /** Application whose tailored resume was rewritten: the editor warns when it has that resume open. */
+    resumeOf?: string;
 }
 
 export type PastApplicationResult = { ok: true; application: Application } | { ok: false; error: string };
@@ -147,6 +149,22 @@ export interface selectedHeaderInfos {
   facebook?: boolean; // show the facebook on the resume
   customLinks: Record<string, boolean>; // show/hide each custom link on the resume (key is label, value is true/false)
 }
+
+/** Header of a new resume: the usual contact lines, no social network. */
+export const DEFAULT_HEADER_INFOS: selectedHeaderInfos = {
+  title: undefined,
+  mail: true,
+  phone: true,
+  portfolio: true,
+  linkedin: true,
+  github: true,
+  twitter: false,
+  instagram: false,
+  tiktok: false,
+  youtube: false,
+  facebook: false,
+  customLinks: {},
+};
 
 export interface CVSessionDataDTO {
   id: string;
