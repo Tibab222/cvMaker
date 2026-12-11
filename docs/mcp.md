@@ -38,6 +38,6 @@ In Claude Code they are slash commands: `/mcp__cvmaker__tailor_resume o42`. In C
 ## How it works
 
 - `electron/mcp/`: tools, the `/api/mcp/*` routes and the connection file. `core/deps.ts` is all the tools can use from the app, and `wiring.ts` is the only file that knows the app's services. `settings.ts` holds the permissions and the Claude Desktop connection.
-- `mcp-bridge/`: the stdio bridge, without dependencies (`bridge.ts`, run by Node through `cvmaker-mcp.ts` or by the app through `electron/mcp/stdio.ts`).
+- `mcp-bridge/`: the stdio bridge, without dependencies (`bridge.ts`, run by Node through `cvmaker-mcp.ts` or by the app through `electron/mcp/stdio.ts`). Until the app has written `mcp.json`, the bridge lists every tool from the catalog built into it (`electron/mcp/catalog.ts`), and each call answers with where to download CV Maker.
 - The routes refuse any request coming from a browser (an `Origin` header, or a `Host` other than the loopback address) and any request without the token from `mcp.json`.
 - Set `CVMAKER_MCP_FILE` to point the bridge to another `mcp.json`.
