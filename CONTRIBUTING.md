@@ -32,17 +32,18 @@ We use [Vitest](https://vitest.dev). Run `npm test` once, or `npm run test:watch
 | --- | --- | --- | --- |
 | Electron | `electron/**/*.test.ts` | Node | [`registry.test.ts`](electron/mcp/core/registry.test.ts) |
 | React | `src/**/*.test.tsx` | jsdom + [Testing Library](https://testing-library.com/docs/react-testing-library/intro) | [`StatusPill.test.tsx`](src/components/dashboard/StatusPill.test.tsx) |
+| Database | `electron/**/*.db.test.ts` | Electron's Node, in-memory SQLite | [`ContactManager.db.test.ts`](electron/services/contacts/ContactManager.db.test.ts) |
 
 * Put the test next to the file it tests: `foo.ts` → `foo.test.ts`.
 * Test behavior, not implementation: given this input, expect that output.
-* Database tests go in `*.db.test.ts` files and run with `npm run test:db`: `better-sqlite3` is built for Electron's Node, so `npm test` skips them.
+* Database tests go in `*.db.test.ts` files and run with `npm run test:db`, in the Node that ships with the app; `npm test` leaves them out. CI runs both. They open an in-memory database with all the migrations, so each test starts from an empty, up-to-date schema.
 * Issues labeled `tests` + `good first issue` list the cases to cover: a nice way to learn the codebase.
 
 ## Workflow
 
 1. **Fork** the repository.
 2. Create a new branch for your feature (`git checkout -b feature/amazing-ui`).
-3. Code your changes (ensure your dev environment runs smoothly with `npm run dev`), and run `npm test`.
+3. Code your changes (ensure your dev environment runs smoothly with `npm run dev`), and run `npm test` (plus `npm run test:db` if you changed the database).
 4. **Document your work:** If your feature adds new services or modifies existing IPC endpoints, please add clear code comments or update the README.md.
 5. Commit your changes cleanly.
 6. Push to your branch and open a **Pull Request (PR)** against the `main` branch. The PR template lists what to check before asking for review.

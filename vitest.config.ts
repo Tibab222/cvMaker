@@ -24,7 +24,7 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          // better-sqlite3 is built for Electron: npm run test:db runs these with Electron's Node
+          // npm run test:db runs these with Electron's Node; CI with plain Node
           name: 'database',
           environment: 'node',
           include: ['electron/**/*.db.test.ts'],
