@@ -2,6 +2,28 @@
 
 Notable changes per release. Downloads are on the [Releases page](https://github.com/Tibab222/cvMaker/releases).
 
+## Unreleased
+
+### Security
+
+- Electron 45 (from 41), with the latest Chromium security fixes.
+- Dependencies updated and unused packages removed: 96 known vulnerabilities down to 20. The remaining ones are in build tools, except an old `protobufjs` pulled in by the local AI model library, which has no fix yet.
+
+### Changed
+
+- **macOS 13 (Ventura) or later is now required.** Intel Macs from 2017 onwards are still supported; older Macs can keep using 0.3.0.
+- Windows 32-bit is no longer supported (only 64-bit builds were published).
+- The Windows installer is 220 MB, up from 217 MB, because of the newer Chromium.
+
+### For contributors
+
+- Electron Forge 8, which requires Node.js 22.17 or later (the project already asks for 22.22).
+- With npm 12, `electron-winstaller` is allowed to run its install script through `allowScripts` in `package.json`; without it, building the Windows installer fails.
+- Dependabot opens grouped pull requests every week.
+- More unit tests for discovery filters, MCP helpers and the score ring (#145, #146, #148, #150).
+
+Thanks to @lb1192176991-lab for the new tests.
+
 ## 0.3.0
 
 ### New
