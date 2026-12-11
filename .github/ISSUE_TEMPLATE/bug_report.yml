@@ -27,7 +27,7 @@ body:
     attributes:
       label: CV Maker version
       description: The release you downloaded, or "dev" if you run from source.
-      placeholder: v0.3.0
+      placeholder: v0.3.1
     validations:
       required: true
   - type: dropdown

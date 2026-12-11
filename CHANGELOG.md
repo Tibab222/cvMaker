@@ -2,7 +2,7 @@
 
 Notable changes per release. Downloads are on the [Releases page](https://github.com/Tibab222/cvMaker/releases).
 
-## Unreleased
+## 0.3.1
 
 ### Security
 
