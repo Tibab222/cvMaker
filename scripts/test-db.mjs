@@ -1,4 +1,4 @@
-// Runs the database tests (*.db.test.ts) with Electron's Node: native modules (better-sqlite3) are built for it, not for Node.
+// Runs the database tests (*.db.test.ts) with Electron's Node, the runtime the app ships with. CI runs them with plain Node.
 import { spawnSync } from 'child_process';
 import electron from 'electron';
 
