@@ -18,6 +18,7 @@ import {
     type ContactInteractionInput,
     type ContactLinkedApplication,
     type ContactListQuery,
+    type ContactSuggestedApplication,
     type ContactSummary,
 } from "../../../shared/contacts.types";
 import { sameCompany } from "../discovery/DiscoveryManager";
@@ -333,14 +334,15 @@ export class ContactManager {
     }
 
     /** Applications at the contact's company that the contact is not linked to yet, the most recent first. */
-    public suggestedApplicationsForContact(contactId: string): Omit<ContactLinkedApplication, "link_role">[] {
-        const contact = this.get(contactId);
-        const company = contact.company;
+    public suggestedApplicationsForContact(contactId: string): ContactSuggestedApplication[] {
+        if (!this.deps.isReady() || typeof contactId !== "string") return [];
+        const company = (this.db().prepare(`SELECT company FROM contacts WHERE id = ?`).get(contactId) as { company: string | null } | undefined)?.company;
         if (!company) return [];
-        const linked = new Set(contact.applications.map((application) => application.id));
+        const linked = new Set((this.db().prepare(`SELECT application_id FROM contact_applications WHERE contact_id = ?`)
+            .all(contactId) as { application_id: string }[]).map((row) => row.application_id));
         const applications = this.db().prepare(`
             SELECT id, company_name, job_title, status FROM applications ORDER BY COALESCE(applied_at, created_at) DESC
-        `).all() as Omit<ContactLinkedApplication, "link_role">[];
+        `).all() as ContactSuggestedApplication[];
         return applications.filter((application) => !linked.has(application.id) && sameCompany(application.company_name, company));
     }
 

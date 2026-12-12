@@ -88,6 +88,45 @@ export interface ContactListQuery {
     sort?: ContactSort;
 }
 
+/** An application at a contact's company, as suggested on the contact. */
+export type ContactSuggestedApplication = Omit<ContactLinkedApplication, "link_role">;
+
+/** What a change returns to the UI: the saved value, or the message to show. */
+export type ContactResult<T> = { ok: true; value: T } | { ok: false; error: string };
+
+/** Contacts as the UI calls them (`window.api.contacts`). Each method is the IPC channel `contacts:<method>`. */
+export interface ContactsApi {
+    list(query?: ContactListQuery): Promise<ContactSummary[]>;
+    get(id: string): Promise<ContactResult<ContactDetails>>;
+    create(input: ContactInput): Promise<ContactResult<ContactSummary>>;
+    /** The fields left out keep their value; null clears one. */
+    update(id: string, patch: Partial<ContactInput>): Promise<ContactResult<ContactSummary>>;
+    /** Its interactions and links go with it. */
+    remove(id: string): Promise<boolean>;
+    logInteraction(contactId: string, input: ContactInteractionInput): Promise<ContactResult<ContactInteraction>>;
+    removeInteraction(id: number): Promise<boolean>;
+    /** Linking again changes the role. */
+    linkApplication(contactId: string, applicationId: string, role: ContactApplicationRole): Promise<ContactResult<ContactDetails>>;
+    unlinkApplication(contactId: string, applicationId: string): Promise<boolean>;
+    forApplication(applicationId: string): Promise<ApplicationContact[]>;
+    /** Contacts at the application's company, not linked to it yet. */
+    suggestedForApplication(applicationId: string): Promise<ContactSummary[]>;
+    /** Applications at the contact's company, not linked to it yet. */
+    suggestedApplications(contactId: string): Promise<ContactSuggestedApplication[]>;
+    /** Contacts to reach out to now, the most overdue first. */
+    dueFollowUps(): Promise<ContactSummary[]>;
+}
+
+/** Listed for the preload and the renderer, which build `window.api.contacts` from it. */
+export const CONTACTS_API_METHODS = [
+    "list", "get", "create", "update", "remove",
+    "logInteraction", "removeInteraction",
+    "linkApplication", "unlinkApplication",
+    "forApplication", "suggestedForApplication", "suggestedApplications", "dueFollowUps",
+] as const satisfies readonly (keyof ContactsApi)[];
+
+export const contactsChannel = (method: keyof ContactsApi): string => `contacts:${method}`;
+
 export const MAX_CONTACT_NAME_LENGTH = 200;
 export const MAX_CONTACT_NOTES_LENGTH = 10000;
 export const MAX_CONTACT_TAGS = 20;
