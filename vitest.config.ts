@@ -11,6 +11,14 @@ export default defineConfig({
     },
   },
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['electron/**/*.ts', 'shared/**/*.ts', 'mcp-bridge/**/*.ts', 'src/**/*.{ts,tsx}'],
+      exclude: ['**/*.test.{ts,tsx}', '**/*.d.ts', 'src/test/**'],
+      // json-summary and json feed the PR comment; html is for browsing locally (coverage/index.html)
+      reporter: ['text-summary', 'json-summary', 'json', 'html'],
+      reportOnFailure: true,
+    },
     projects: [
       {
         extends: true,

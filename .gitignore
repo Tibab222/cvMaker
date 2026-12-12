@@ -38,3 +38,6 @@ scripts/record-demo.ps1
 test-issues.md
 planning/
 scripts/demo/
+
+# test coverage (npm run test:coverage)
+coverage/

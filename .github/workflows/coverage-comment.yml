@@ -1,0 +1,54 @@
+name: Coverage Comment
+
+# Runs once CI is done, with a token that can comment, so PRs from forks get the comment too.
+# Safe with untrusted PRs: it never checks out or runs their code, it only reads the coverage files CI uploaded.
+on:
+  workflow_run:
+    workflows: ["Code Quality Check (CI)"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      # main, for the vitest config the report reads; the PR's code is never checked out
+      - name: Checkout main
+        uses: actions/checkout@v7
+
+      - name: Download the PR's coverage
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage
+          path: coverage
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Download main's coverage, to compare
+        uses: dawidd6/action-download-artifact@v28
+        with:
+          workflow: ci.yml
+          branch: main
+          event: push
+          name: coverage
+          path: coverage-main
+          if_no_artifact_found: warn
+
+      - name: Read the PR number
+        id: pr
+        run: |
+          number="$(cat coverage/pr-number.txt)"
+          if ! [[ "$number" =~ ^[0-9]+$ ]]; then echo "Invalid PR number"; exit 1; fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on the PR
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          pr-number: ${{ steps.pr.outputs.number }}
+          json-summary-compare-path: ${{ hashFiles('coverage-main/coverage-summary.json') != '' && 'coverage-main/coverage-summary.json' || '' }}

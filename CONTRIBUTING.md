@@ -38,6 +38,7 @@ We use [Vitest](https://vitest.dev). Run `npm test` once, or `npm run test:watch
 * Test behavior, not implementation: given this input, expect that output.
 * Database tests go in `*.db.test.ts` files and run with `npm run test:db`, in the Node that ships with the app; `npm test` leaves them out. CI runs both. They open an in-memory database with all the migrations, so each test starts from an empty, up-to-date schema.
 * Issues labeled `tests` + `good first issue` list the cases to cover: a nice way to learn the codebase.
+* `npm run test:coverage` runs every test, database included, and measures coverage: open `coverage/index.html` to see which lines are tested. On each pull request, a comment shows the coverage of the files you changed and the difference with `main`.
 
 ## Workflow
 
