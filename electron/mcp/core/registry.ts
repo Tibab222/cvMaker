@@ -9,6 +9,16 @@ const MAX_ANSWER_CHARS = 24_000;
 /** A pasted offer is the longest argument. */
 const MAX_PROMPT_ARGUMENT_CHARS = 30_000;
 
+/** What a client is told: names, descriptions and argument schemas, without the code that runs them. */
+export function describeMcp(instructions: string, tools: ToolDef[], prompts: PromptDef[]): McpManifest {
+  return {
+    version: MCP_CONTRACT_VERSION,
+    instructions,
+    tools: tools.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })),
+    prompts: prompts.map(({ name, title, description, arguments: args }) => ({ name, title, description, arguments: args })),
+  };
+}
+
 export class McpRegistry {
   private readonly tools = new Map<string, ToolDef>();
   private readonly prompts = new Map<string, PromptDef>();
@@ -32,12 +42,11 @@ export class McpRegistry {
 
   /** Only what the user allows: a tool turned off is not even described to the client. */
   manifest(): McpManifest {
-    return {
-      version: MCP_CONTRACT_VERSION,
-      instructions: this.instructions,
-      tools: [...this.tools.values()].filter((tool) => !this.blocked(tool.permissions)).map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })),
-      prompts: [...this.prompts.values()].filter((prompt) => !this.blocked(prompt.permissions)).map(({ name, title, description, arguments: args }) => ({ name, title, description, arguments: args })),
-    };
+    return describeMcp(
+      this.instructions,
+      [...this.tools.values()].filter((tool) => !this.blocked(tool.permissions)),
+      [...this.prompts.values()].filter((prompt) => !this.blocked(prompt.permissions)),
+    );
   }
 
   /** Throws a ToolError for an unknown prompt or a missing argument: the client shows it to the user. */

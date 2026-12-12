@@ -67,6 +67,8 @@ Then ask things like:
 
 You choose what Claude can read and change, area by area. Contact details and your photo are never shared. Works with Claude Code too. [How it works →](docs/mcp.md)
 
+[![CV Maker MCP server on Glama](https://glama.ai/mcp/servers/Tibab222/cvMaker/badges/score.svg)](https://glama.ai/mcp/servers/Tibab222/cvMaker)
+
 ## AI, your choice
 
 - **No AI needed**: matching and scoring run offline.

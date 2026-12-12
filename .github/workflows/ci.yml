@@ -14,10 +14,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: 'npm'
@@ -33,3 +33,7 @@ jobs:
 
       - name: Run Tests
         run: npm test
+
+      # better-sqlite3 is an N-API module: plain Node runs these without downloading Electron
+      - name: Run Database Tests
+        run: npx vitest run --project database
