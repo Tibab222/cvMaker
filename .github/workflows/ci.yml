@@ -31,9 +31,29 @@ jobs:
       - name: Check TypeScript Types
         run: npm run typecheck
 
-      - name: Run Tests
-        run: npm test
+      # every project, database included: better-sqlite3 is an N-API module, so plain Node runs it without Electron
+      - name: Run Tests with Coverage
+        run: npm run test:coverage
 
-      # better-sqlite3 is an N-API module: plain Node runs these without downloading Electron
-      - name: Run Database Tests
-        run: npx vitest run --project database
+      - name: Coverage Summary
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          comment-on: none
+
+      # the comment is posted by coverage-comment.yml, which has the write access PRs from forks don't get here
+      - name: Keep the PR number for the comment
+        if: always() && github.event_name == 'pull_request' && hashFiles('coverage/coverage-summary.json') != ''
+        run: echo "${{ github.event.pull_request.number }}" > coverage/pr-number.txt
+
+      - name: Upload Coverage
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            coverage/coverage-summary.json
+            coverage/coverage-final.json
+            coverage/pr-number.txt
+          if-no-files-found: ignore
+          retention-days: 90
