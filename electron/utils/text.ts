@@ -5,7 +5,7 @@ export const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]
 
 /**
  * Whole-term search that also works for "c++", "c#" or "node.js" (\b does not), accent and case insensitive.
- * @param foldedHaystack text already passed through foldText: callers testing many terms fold it once
+ * @param foldedHaystack text already passed through foldText: callers testing many terms fold it once.
  */
 export function containsTerm(foldedHaystack: string, term: string): boolean {
     const needle = foldText(term.trim());
@@ -22,10 +22,16 @@ export function mentions(haystack: string, term: string): boolean {
     const needle = foldText(term.trim());
     if (!needle) return false;
     const folded = foldText(haystack);
-    const texts = [folded.replace(/-/g, " "), folded.replace(/-/g, "")];
-    const needles = [...new Set([needle.replace(/-/g, " "), needle.replace(/-/g, "")])];
+    const spaced = folded.replace(/-/g, " ");
+    const texts = new Set([folded, spaced, folded.replace(/-/g, "")]);
+    // Join each pair of consecutive words once ("front end" -> "frontend"), leaving the
+    // other separators in place so the word boundaries below still apply around the pair.
+    for (const separator of spaced.matchAll(/(?<=[a-z0-9])\s+(?=[a-z0-9])/g)) {
+        texts.add(spaced.slice(0, separator.index) + spaced.slice(separator.index + separator[0].length));
+    }
+    const needles = [...new Set([needle.replace(/[-\s]+/g, " "), needle.replace(/[-\s]+/g, "")])];
     return needles.some((variant) => {
         const pattern = new RegExp(`(?<![a-z0-9])${escapeRegExp(variant)}(?:s|es)?(?![a-z0-9])`);
-        return texts.some((text) => pattern.test(text));
+        return [...texts].some((text) => pattern.test(text));
     });
 }
