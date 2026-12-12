@@ -11,6 +11,7 @@ import type { VaultImportPayload, VaultOffer } from "../shared/vault.types";
 import type { SavedAnswerDto } from "../shared/answers.types";
 import type { InterviewQuestionDto, QuestionsExportRequest } from "../shared/interviewQuestions.types";
 import type { McpPermissions } from "../shared/mcp.types";
+import { CONTACTS_API_METHODS, contactsChannel } from "../shared/contacts.types";
 import { AdzunaQuery, DiscoveredJobStatus, DiscoveryRunStatus, DiscoverySettings } from "../shared/discovery.types";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -123,6 +124,7 @@ contextBridge.exposeInMainWorld('api', {
     update: (id: string, dto: SavedAnswerDto) => ipcRenderer.invoke('answers:update', id, dto),
     remove: (id: string) => ipcRenderer.invoke('answers:remove', id),
   },
+  contacts: Object.fromEntries(CONTACTS_API_METHODS.map((method) => [method, (...args: unknown[]) => ipcRenderer.invoke(contactsChannel(method), ...args)])),
   interviewQuestions: {
     list: () => ipcRenderer.invoke('interview-questions:list'),
     forApplication: (applicationId: string) => ipcRenderer.invoke('interview-questions:for-application', applicationId),

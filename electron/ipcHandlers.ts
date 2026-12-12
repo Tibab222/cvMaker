@@ -31,6 +31,9 @@ import type { SavedAnswer, SavedAnswerDto, SavedAnswerResult } from '../shared/a
 import { getInterviewQuestions } from './services/interviewQuestions';
 import type { InterviewQuestion, InterviewQuestionDto, InterviewQuestionResult, QuestionsExportRequest } from '../shared/interviewQuestions.types';
 import { exportQuestions, openLastExport } from './services/interviewQuestions/exportQuestions';
+import { getContactManager } from './services/contacts';
+import { contactHandlers } from './services/contacts/contactsIpc';
+import { contactsChannel, type ContactsApi } from '../shared/contacts.types';
 import type { VaultImportPayload, VaultImportResult, VaultOffer } from '../shared/vault.types';
 import { setEditorSession } from './services/editorSession';
 import { connectClaudeDesktop, disconnectClaudeDesktop, mcpStatus, refreshMcp, saveMcpPermissions } from './mcp';
@@ -365,6 +368,11 @@ export function registerIpcHandlers() {
     ipcMain.handle('interview-questions:export', (event, request: QuestionsExportRequest) =>
         exportQuestions(interviewQuestions, request, BrowserWindow.fromWebContents(event.sender)));
     ipcMain.handle('interview-questions:open-export', () => openLastExport());
+
+    // Contacts of the open profile: the people of the job search, their interactions and the applications they are on
+    for (const [method, handler] of Object.entries(contactHandlers(getContactManager()))) {
+        ipcMain.handle(contactsChannel(method as keyof ContactsApi), (event, ...args: unknown[]) => (handler as (...values: unknown[]) => unknown)(...args));
+    }
     ipcMain.handle('discovery:remove-source', (event, id: number) => discovery.removeSource(id));
     ipcMain.handle('discovery:set-source-enabled', (event, id: number, enabled: boolean) => discovery.setSourceEnabled(id, enabled));
     ipcMain.handle('discovery:get-settings', () => discovery.getSettings());

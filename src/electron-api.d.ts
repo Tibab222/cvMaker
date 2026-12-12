@@ -15,6 +15,7 @@ import { CoverLetterStatusPayload, GenerateCoverLetterDTO } from '../shared/Cove
 import type { VaultImportPayload, VaultImportResult, VaultMatch, VaultOffer, VaultResume } from '../shared/vault.types';
 import type { SavedAnswer, SavedAnswerDto, SavedAnswerResult } from '../shared/answers.types';
 import type { TemplateImportResult, UserTemplateFile } from '../shared/cvm/ipc.types';
+import type { ContactsApi } from '../shared/contacts.types';
 import type { InterviewQuestion, InterviewQuestionDto, InterviewQuestionResult, QuestionsExportRequest, QuestionsExportResult } from '../shared/interviewQuestions.types';
 import { AddSourceResult, AdzunaConnectResult, AdzunaQuery, AdzunaStatus, DiscoveredJob, DiscoveredJobStatus, DiscoveryRunStatus, DiscoverySettings, JobSource, ProfileFilterSuggestion } from '../shared/discovery.types';
 
@@ -112,6 +113,8 @@ declare global {
         update: (id: string, dto: SavedAnswerDto) => Promise<SavedAnswerResult>;
         remove: (id: string) => Promise<boolean>;
       };
+      /** Contacts of the open profile; changes return `{ ok, value }` or `{ ok: false, error }` with the message to show. */
+      contacts: ContactsApi;
       /** Interview questions with prepared answers, linked to the applications whose interviews asked them. */
       interviewQuestions: {
         list: () => Promise<InterviewQuestion[]>;

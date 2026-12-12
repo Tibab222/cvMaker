@@ -12,6 +12,7 @@ import type { RewriteResumeOptions } from "@shared/RewriteResume.type";
 import type { VaultImportPayload, VaultOffer } from "@shared/vault.types";
 import type { SavedAnswerDto } from "@shared/answers.types";
 import type { InterviewQuestionDto, QuestionsExportRequest } from "@shared/interviewQuestions.types";
+import { CONTACTS_API_METHODS, type ContactsApi } from "@shared/contacts.types";
 import type { AdzunaQuery, DiscoveredJobStatus, DiscoveryRunStatus, DiscoverySettings } from "@shared/discovery.types";
 
 export const api = {
@@ -95,6 +96,9 @@ export const api = {
         update: (id: string, dto: SavedAnswerDto) => window.api.answers.update(id, dto),
         remove: (id: string) => window.api.answers.remove(id),
     },
+    // read window.api on each call, like the rest of this file: it does not exist when tests import api.ts
+    contacts: Object.fromEntries(CONTACTS_API_METHODS.map((method) =>
+        [method, (...args: unknown[]) => (window.api.contacts[method] as (...values: unknown[]) => unknown)(...args)])) as unknown as ContactsApi,
     interviewQuestions: {
         list: () => window.api.interviewQuestions.list(),
         forApplication: (applicationId: string) => window.api.interviewQuestions.forApplication(applicationId),
