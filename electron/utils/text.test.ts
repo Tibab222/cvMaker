@@ -28,12 +28,15 @@ describe("mentions", () => {
         expect(mentions("front-end", "frontend")).toBe(true);
     });
 
-    // Known gap, kept visible on purpose: only the term is expanded into its
-    // spaced/joined variants, so a spaced haystack does not match an unsplit
-    // term ("front end" vs "frontend"). Reported in the PR as a possible
-    // follow-up; the source is untouched because this is a tests-only issue.
-    it.skip("would match a spaced haystack against an unsplit term", () => {
+    it("matches a spaced haystack against an unsplit term", () => {
         expect(mentions("front end", "frontend")).toBe(true);
+        expect(mentions("Senior Front End Developer", "frontend")).toBe(true);
+        expect(mentions("frontend", "front end")).toBe(true);
+        expect(mentions("back end", "backend")).toBe(true);
+    });
+
+    it("does not join words past a word boundary", () => {
+        expect(mentions("front endpoint", "frontend")).toBe(false);
     });
 
     it("is accent and case insensitive", () => {
