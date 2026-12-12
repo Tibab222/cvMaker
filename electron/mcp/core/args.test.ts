@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { Args } from './args';
-import { ToolError } from './types';
 
 const toolError = (message: string) => expect.objectContaining({ message });
 
