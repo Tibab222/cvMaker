@@ -8,7 +8,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import readline from 'readline';
-import { MCP_APP_DIR, MCP_CONNECTION_FILE, type McpCallResult, type McpConnection, type McpPromptResult } from '../shared/mcp.types';
+import { MCP_CATALOG } from '../electron/mcp/catalog';
+import { MCP_APP_DIR, MCP_CONNECTION_FILE, type McpCallResult, type McpConnection, type McpManifest, type McpPromptResult } from '../shared/mcp.types';
 
 const BRIDGE_VERSION = '0.1.0';
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -22,7 +23,8 @@ interface Message {
   params?: Record<string, unknown>;
 }
 
-const NOT_STARTED = 'CV Maker has never been started on this computer, so its tools are unknown. Ask the user to open CV Maker once, then restart this MCP server.';
+const DOWNLOAD_URL = 'https://github.com/Tibab222/cvMaker#get-started';
+const NOT_STARTED = `These tools need CV Maker, a free desktop app that keeps the user's job search on their computer, and it has never been opened here. Ask the user to install it from ${DOWNLOAD_URL} (or to open it if it is installed) and load their profile, then retry.`;
 const NOT_RUNNING = 'CV Maker is not running. Ask the user to open CV Maker and load their profile, then retry.';
 
 export function defaultConnectionFile(): string {
@@ -42,6 +44,11 @@ function readConnection(): McpConnection | null {
   } catch {
     return null;
   }
+}
+
+// the app lists only what the user allows; before its first launch, every tool is listed so the user can discover them
+function manifest(): McpManifest {
+  return readConnection()?.manifest ?? MCP_CATALOG;
 }
 
 function log(...values: unknown[]): void {
@@ -96,22 +103,22 @@ async function handle(message: Message): Promise<object | undefined> {
   switch (message.method) {
     case 'initialize': {
       const asked = typeof params.protocolVersion === 'string' ? params.protocolVersion : '';
-      const manifest = readConnection()?.manifest;
+      const connection = readConnection();
       return {
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: true }, prompts: { listChanged: true } },
         serverInfo: { name: 'cvmaker', title: 'CV Maker', version: BRIDGE_VERSION },
-        instructions: manifest?.instructions ?? NOT_STARTED,
+        instructions: connection ? connection.manifest.instructions : `${MCP_CATALOG.instructions}\n${NOT_STARTED}`,
       };
     }
     case 'ping':
       return {};
     case 'tools/list':
-      return { tools: readConnection()?.manifest.tools ?? [] };
+      return { tools: manifest().tools };
     case 'tools/call':
       return callTool(params);
     case 'prompts/list':
-      return { prompts: readConnection()?.manifest.prompts ?? [] };
+      return { prompts: manifest().prompts };
     case 'prompts/get':
       return getPrompt(params);
     default:
@@ -156,6 +163,6 @@ export function runBridge(file: string, input: NodeJS.ReadableStream = process.s
 }
 
 function listed(): string {
-  const manifest = readConnection()?.manifest;
-  return JSON.stringify([manifest?.tools.map((tool) => tool.name), manifest?.prompts?.map((prompt) => prompt.name)]);
+  const { tools, prompts } = manifest();
+  return JSON.stringify([tools.map((tool) => tool.name), prompts.map((prompt) => prompt.name)]);
 }

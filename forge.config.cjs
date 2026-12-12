@@ -27,6 +27,7 @@ module.exports = {
         '**/better-sqlite3/**/*',
         '**/@xenova/transformers/**/*',
         '**/sharp/**/*',
+        '**/@img/**/*',
         '**/onnxruntime-node/**/*'
       ],
     },

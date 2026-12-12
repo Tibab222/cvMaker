@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { ApplicationEventType, JobApplicationStatus } from "../../../shared/jobApplications.type";
 import { DISCOVERED_JOB_ORIGINS, DiscoveredJobStatus, JobSourceKind } from "../../../shared/discovery.types";
+import { CONTACT_APPLICATION_ROLES, CONTACT_INTERACTION_KINDS } from "../../../shared/contacts.types";
 import { addColumnIfMissing, Migration, runMigrations } from "../db/migrations";
 
 const statusList = (statuses: string[]) => statuses.map((status) => `'${status}'`).join(", ");
@@ -10,7 +11,7 @@ const statusList = (statuses: string[]) => statuses.map((status) => `'${status}'
 /**
  * Schema history of job_applications.db. Append new steps at the end, never rewrite a shipped one.
  */
-const MIGRATIONS: Migration[] = [
+export const MIGRATIONS: Migration[] = [
     {
         version: 1,
         name: "baseline applications + events",
@@ -390,6 +391,49 @@ const MIGRATIONS: Migration[] = [
                 CREATE INDEX idx_discovered_jobs_status ON discovered_jobs(status, score);
                 CREATE INDEX idx_discovered_jobs_company_title ON discovered_jobs(company COLLATE NOCASE, title COLLATE NOCASE);
                 CREATE INDEX idx_discovered_jobs_opened ON discovered_jobs(opened_at);
+            `);
+        },
+    },
+    {
+        version: 12,
+        name: "contacts (interactions, follow-ups, links to applications)",
+        up: (db) => {
+            // last contact is computed from the interactions, never stored
+            db.exec(`
+                CREATE TABLE contacts (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    company TEXT,
+                    role TEXT,
+                    email TEXT,
+                    phone TEXT,
+                    linkedin_url TEXT,
+                    how_met TEXT,
+                    tags TEXT NOT NULL DEFAULT '[]',
+                    notes TEXT NOT NULL DEFAULT '',
+                    follow_up_every_days INTEGER,
+                    next_follow_up_at DATETIME,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE contact_interactions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    contact_id TEXT NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+                    kind TEXT NOT NULL CHECK (kind IN (${statusList([...CONTACT_INTERACTION_KINDS])})),
+                    happened_at DATETIME NOT NULL,
+                    note TEXT NOT NULL DEFAULT '',
+                    application_id TEXT REFERENCES applications(id) ON DELETE SET NULL
+                );
+                CREATE TABLE contact_applications (
+                    contact_id TEXT NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+                    application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+                    role TEXT NOT NULL CHECK (role IN (${statusList([...CONTACT_APPLICATION_ROLES])})),
+                    PRIMARY KEY (contact_id, application_id)
+                );
+                CREATE INDEX idx_contacts_name ON contacts(name COLLATE NOCASE);
+                CREATE INDEX idx_contact_interactions_contact ON contact_interactions(contact_id, happened_at);
+                CREATE INDEX idx_contact_interactions_application ON contact_interactions(application_id);
+                CREATE INDEX idx_contact_applications_application ON contact_applications(application_id);
             `);
         },
     },
