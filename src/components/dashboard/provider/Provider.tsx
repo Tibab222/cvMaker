@@ -13,6 +13,7 @@ import {
   type NewApplicationEventDto,
   type PastApplicationDto,
   type PastApplicationResult,
+  type ApplicationReminder,
   type Reminder,
   type SilentApplication,
 } from "@shared/jobApplications.type";
@@ -25,13 +26,16 @@ export interface DashboardContextType {
   /** Applications marked Applied without any sign of life for NO_RESPONSE_AFTER_DAYS or more, longest silence first. */
   silentApplications: SilentApplication[];
   /** The one thing to show on each application's card: an interview, a follow-up due, a long silence, a stale draft. */
-  attentionByApp: Map<string, Reminder>;
+  attentionByApp: Map<string, ApplicationReminder>;
   /** Closes applications as No response (only the ones still Applied), with an undo in the toast. */
   markNoResponse: (ids: string[]) => Promise<number>;
   isLoading: boolean;
   /** Application shown in the side drawer, if any. */
   selectedApplicationId: string | null;
   openApplication: (id: string | null) => void;
+  /** Contact shown in the contact sheet, if any. */
+  selectedContactId: string | null;
+  openContact: (id: string | null) => void;
   updateApplicationStatus: (id: string, newStatus: JobApplicationStatus) => Promise<void>;
   refetchApplications: () => Promise<void>;
   getApplicationInfos: (applicationId: string) => Promise<ApplicationWithEvents | null>;
@@ -55,6 +59,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [silentApplications, setSilentApplications] = useState<SilentApplication[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);
+  const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
 
   const fetchApplications = useCallback(async () => {
@@ -91,9 +96,11 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   const attentionByApp = useMemo(() => {
-    const map = new Map<string, Reminder>();
+    const map = new Map<string, ApplicationReminder>();
     // reminders arrive sorted by priority: keep the most important one per application
-    for (const reminder of reminders) if (!map.has(reminder.application_id)) map.set(reminder.application_id, reminder);
+    for (const reminder of reminders) {
+      if (reminder.kind !== "contact_follow_up" && !map.has(reminder.application_id)) map.set(reminder.application_id, reminder);
+    }
     for (const app of silentApplications) {
       if (map.has(app.id)) continue;
       map.set(app.id, { id: `no_response_${app.id}`, kind: "no_response", application_id: app.id, job_title: app.job_title, company_name: app.company_name, date: app.last_sign, days: app.days });
@@ -304,6 +311,8 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         isLoading,
         selectedApplicationId,
         openApplication: setSelectedApplicationId,
+        selectedContactId,
+        openContact: setSelectedContactId,
         updateApplicationStatus,
         refetchApplications: fetchApplications,
         getApplicationInfos,

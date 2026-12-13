@@ -255,7 +255,7 @@ export interface ApplicationEditDto {
   description?: string | null;
 }
 
-export type ReminderKind = 'follow_up' | 'interview' | 'stale_draft' | 'no_response';
+export type ReminderKind = 'follow_up' | 'interview' | 'stale_draft' | 'no_response' | 'contact_follow_up';
 
 /** Days without any sign of life after which an application is suggested to close as "No response". */
 export const NO_RESPONSE_AFTER_DAYS = 45;
@@ -274,16 +274,29 @@ export interface SilentApplication {
     follow_ups: number;
 }
 
-export interface Reminder {
+interface ReminderBase {
   id: string;
-  kind: ReminderKind;
+  date: string;     // ISO date the reminder is about (application date, interview date, last update, follow-up due date)
+  days: number;     // days since (follow_up, stale_draft, contact_follow_up) or until (interview) that date
+  detail?: string | null;
+}
+
+export interface ApplicationReminder extends ReminderBase {
+  kind: Exclude<ReminderKind, 'contact_follow_up'>;
   application_id: string;
   job_title: string;
   company_name: string;
-  date: string;     // ISO date the reminder is about (application date, interview date, last update)
-  days: number;     // days since (follow_up, stale_draft) or until (interview) that date
-  detail?: string | null;
 }
+
+/** A contact whose follow-up date has come. detail holds their role. */
+export interface ContactReminder extends ReminderBase {
+  kind: 'contact_follow_up';
+  contact_id: string;
+  contact_name: string;
+  company_name: string | null;
+}
+
+export type Reminder = ApplicationReminder | ContactReminder;
 
 export interface ApplicationWithEvents extends Application {
   events: ApplicationEvent[];

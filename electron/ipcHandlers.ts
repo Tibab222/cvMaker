@@ -33,6 +33,7 @@ import type { InterviewQuestion, InterviewQuestionDto, InterviewQuestionResult, 
 import { exportQuestions, openLastExport } from './services/interviewQuestions/exportQuestions';
 import { getContactManager } from './services/contacts';
 import { contactHandlers } from './services/contacts/contactsIpc';
+import { getReminders } from './services/reminders';
 import { contactsChannel, type ContactsApi } from '../shared/contacts.types';
 import type { VaultImportPayload, VaultImportResult, VaultOffer } from '../shared/vault.types';
 import { setEditorSession } from './services/editorSession';
@@ -253,7 +254,7 @@ export function registerIpcHandlers() {
         return JobApplicationManager.getInstance().updateDetails(applicationId, details);
     });
     ipcMain.handle('get-reminders', (event, limit?: number) => {
-        return JobApplicationManager.getInstance().getReminders(limit);
+        return getReminders(limit);
     });
     ipcMain.handle('get-silent-applications', () => {
         return JobApplicationManager.getInstance().getSilentApplications();
