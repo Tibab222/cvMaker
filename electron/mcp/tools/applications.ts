@@ -162,6 +162,10 @@ export const getApplication: ToolDef = {
 };
 
 function reminderLine(reminder: Reminder): string {
+  if (reminder.kind === 'contact_follow_up') {
+    const who = reminder.company_name ? `${reminder.contact_name} @ ${reminder.company_name}` : reminder.contact_name;
+    return ' ' + parts('contact follow-up', who, `${reminder.days}d overdue`, clip(reminder.detail, 80));
+  }
   const when = reminder.kind === 'interview' ? `in ${reminder.days}d (${localDateTime(reminder.date)})` : `${reminder.days}d`;
   return ' ' + parts(reminder.kind, `${handleOf('application', reminder.application_id)} ${reminder.job_title} @ ${reminder.company_name}`, when, clip(reminder.detail, 80));
 }

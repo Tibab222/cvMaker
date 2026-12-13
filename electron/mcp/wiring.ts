@@ -6,6 +6,7 @@ import { editorSession } from '../services/editorSession';
 import { getAnswerBank } from '../services/answers';
 import { getInterviewQuestions } from '../services/interviewQuestions';
 import { getVaultManager } from '../services/vault';
+import { getReminders } from '../services/reminders';
 import { CLAUDE_SOURCE, JobApplicationManager } from '../services/jobApplications/jobApplicationManager';
 import { KeywordsAffinityDatabase } from '../services/KeywordsExtractor/KeywordsAffinityDatabase';
 import { ProfileService } from '../services/ProfileService';
@@ -37,7 +38,7 @@ export function createAppDeps(): McpDeps {
       get: (id) => jobs.getApplicationWithTimeline(id),
       session: (id) => jobs.getCVSession(id),
       stats: () => jobs.getKeyStats(),
-      reminders: (limit) => jobs.getReminders(limit),
+      reminders: (limit) => getReminders(limit),
       silent: () => jobs.getSilentApplications(),
       interviewedIds: () => {
         const statuses = REACHED_INTERVIEW.map(() => '?').join(', ');

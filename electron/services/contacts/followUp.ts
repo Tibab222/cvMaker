@@ -1,4 +1,5 @@
-import type { Contact } from "../../../shared/contacts.types";
+import type { Contact, ContactSummary } from "../../../shared/contacts.types";
+import type { ContactReminder } from "../../../shared/jobApplications.type";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -21,4 +22,19 @@ export function isFollowUpDue(followUpAt: string | null, now = new Date()): bool
     if (!followUpAt) return false;
     const at = Date.parse(followUpAt);
     return !Number.isNaN(at) && at <= now.getTime();
+}
+
+/** A dashboard reminder for a contact whose follow-up has come, days counting how long it is overdue. */
+export function contactReminder(contact: ContactSummary, now = new Date()): ContactReminder | null {
+    if (!contact.follow_up_at || !isFollowUpDue(contact.follow_up_at, now)) return null;
+    return {
+        id: `contact_follow_up_${contact.id}`,
+        kind: "contact_follow_up",
+        contact_id: contact.id,
+        contact_name: contact.name,
+        company_name: contact.company,
+        date: contact.follow_up_at,
+        days: Math.floor((now.getTime() - Date.parse(contact.follow_up_at)) / DAY_MS),
+        detail: contact.role,
+    };
 }

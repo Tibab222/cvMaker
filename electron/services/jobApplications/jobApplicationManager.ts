@@ -20,6 +20,7 @@ import {
     NO_RESPONSE_AFTER_DAYS,
     PAST_APPLICATION_STATUSES,
     PastApplicationDto,
+    ApplicationReminder,
     Reminder,
     SilentApplication,
 } from "../../../shared/jobApplications.type";
@@ -67,6 +68,13 @@ const typedSalary = (raw: string | null): number | null => {
 const localDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+const REMINDER_RANK: Record<Reminder["kind"], number> = { interview: 0, follow_up: 1, contact_follow_up: 2, no_response: 3, stale_draft: 4 };
+
+/** Most urgent first: interviews by date, then the longest overdue within each kind. */
+export function sortReminders<T extends Reminder>(reminders: T[]): T[] {
+    return [...reminders].sort((a, b) => REMINDER_RANK[a.kind] - REMINDER_RANK[b.kind] || (a.kind === "interview" ? a.date.localeCompare(b.date) : b.days - a.days));
+}
 
 const sqlList = (values: string[]) => values.map((value) => `'${value}'`).join(", ");
 
@@ -599,10 +607,10 @@ export class JobApplicationManager {
     /**
      * What needs attention today: upcoming interviews, applications to follow up on, drafts left behind.
      */
-    public getReminders(limit = 8, at: Date = new Date()): Reminder[] {
+    public getReminders(limit = 8, at: Date = new Date()): ApplicationReminder[] {
         const rawDb = this.getDb();
         const now = at.getTime();
-        const reminders: Reminder[] = [];
+        const reminders: ApplicationReminder[] = [];
 
         const interviews = rawDb.prepare(`
             SELECT e.id, e.application_id, e.scheduled_at, e.description, a.job_title, a.company_name
@@ -668,10 +676,7 @@ export class JobApplicationManager {
             });
         }
 
-        const rank: Record<Reminder["kind"], number> = { interview: 0, follow_up: 1, no_response: 2, stale_draft: 3 };
-        return reminders
-            .sort((a, b) => rank[a.kind] - rank[b.kind] || (a.kind === "interview" ? a.date.localeCompare(b.date) : b.days - a.days))
-            .slice(0, limit);
+        return sortReminders(reminders).slice(0, limit);
     }
 
     /**

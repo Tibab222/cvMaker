@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { AlertTriangle, BellRing, CalendarClock, Check, ChevronRight, Coffee, FileClock, Ghost, Plus, Radar, Send } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarClock, Check, ChevronRight, Coffee, FileClock, Ghost, Plus, Radar, Send, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -22,10 +22,17 @@ const REMINDER_STYLE: Record<Reminder["kind"], { icon: typeof Send; className: s
   follow_up: { icon: Send, className: "bg-sky-500/12 text-sky-700" },
   stale_draft: { icon: FileClock, className: "bg-zinc-500/10 text-zinc-600" },
   no_response: { icon: Ghost, className: "bg-zinc-500/12 text-zinc-600 dark:text-zinc-300" },
+  contact_follow_up: { icon: UserRound, className: "bg-violet-500/12 text-violet-700" },
 };
 
 function reminderCopy(reminder: Reminder) {
   switch (reminder.kind) {
+    case "contact_follow_up":
+      return {
+        title: `Reach out to ${reminder.contact_name}`,
+        detail: [reminder.detail, reminder.company_name].filter(Boolean).join(" · "),
+        meta: reminder.days === 0 ? "Due today" : `${reminder.days} ${reminder.days === 1 ? "day" : "days"} overdue`,
+      };
     case "interview": {
       const date = parseDbDate(reminder.date);
       const when = reminder.days === 0 ? "Today" : reminder.days === 1 ? "Tomorrow" : `In ${reminder.days} days`;
@@ -58,7 +65,7 @@ function reminderCopy(reminder: Reminder) {
 }
 
 export default function MarketPanel() {
-  const { keywords, reminders, silentApplications, openApplication } = useDashboard();
+  const { keywords, reminders, silentApplications, openApplication, openContact } = useDashboard();
   const [reviewing, setReviewing] = useState(false);
   const silent = silentApplications.length;
   const { skills, projects } = useProfileStore();
@@ -192,7 +199,7 @@ export default function MarketPanel() {
               compact
               icon={Coffee}
               title="Nothing urgent"
-              description="Interviews you schedule and applications without an answer for a week will show up here."
+              description="Interviews you schedule, applications without an answer for a week and contacts to reach out to will show up here."
             />
           ) : (
             <motion.ul className="space-y-2" variants={staggerContainer(0.05)} initial="hidden" animate="show">
@@ -204,7 +211,7 @@ export default function MarketPanel() {
                   <motion.li key={reminder.id} variants={fadeUp}>
                     <button
                       type="button"
-                      onClick={() => openApplication(reminder.application_id)}
+                      onClick={() => (reminder.kind === "contact_follow_up" ? openContact(reminder.contact_id) : openApplication(reminder.application_id))}
                       className="group flex w-full items-start gap-3 rounded-lg border border-border/70 bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md hover:shadow-brand/5"
                     >
                       <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", style.className)}>
