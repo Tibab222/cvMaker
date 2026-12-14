@@ -132,6 +132,7 @@ export interface CVSelection {
   includePhoto?: boolean; // show the profile photo on this resume; undefined means "yes if the profile has one"
   showSummary?: boolean; // show the summary section on this resume; undefined means "yes if it has bullets"
   templateId?: string; // .cvm template of this resume; undefined means the default template
+  fitToPage?: boolean; // scale the first page so it fills the sheet; undefined means no
   collections?: Record<string, string[]>; // ids picked for the extra lists a template declares (e.g. a project appendix), by list name
 }
 

@@ -44,6 +44,9 @@ export interface CVSelectionContextType {
   /** Id of the .cvm template this resume is rendered with (resolved: never undefined). */
   templateId: string;
   setTemplateId: (templateId: string) => void;
+  /** Scale the first page so it fills the sheet. */
+  fitToPage: boolean;
+  setFitToPage: (fit: boolean) => void;
   /** Adds or removes an item of a template collection (e.g. a project of the appendix). */
   toggleCollectionItem: (collection: string, id: string) => void;
   runFullAIAnalysis: (rawMandate: string) => Promise<void>;
@@ -593,6 +596,10 @@ export function CVSelectionProvider({ children }: { children: React.ReactNode })
     setSelection(prev => ({ ...prev, templateId }));
   }, []);
 
+  const setFitToPage = useCallback((fitToPage: boolean) => {
+    setSelection(prev => ({ ...prev, fitToPage }));
+  }, []);
+
   const toggleCollectionItem = useCallback((collection: string, itemId: string) => {
     setSelection(prev => {
       const current = prev.collections?.[collection] ?? [];
@@ -715,6 +722,8 @@ export function CVSelectionProvider({ children }: { children: React.ReactNode })
       setShowSummary,
       templateId,
       setTemplateId,
+      fitToPage: selection.fitToPage ?? false,
+      setFitToPage,
       toggleCollectionItem,
       isBulletSelected,
       runFullAIAnalysis,
