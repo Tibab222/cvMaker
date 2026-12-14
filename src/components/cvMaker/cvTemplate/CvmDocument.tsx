@@ -9,6 +9,54 @@ import SummarySlot from "./slots/SummarySlot";
 
 const PX_PER_MM = 96 / 25.4;
 
+/** Fit to page bounds: below or above, the text gets too small or too big to look like a resume. */
+const FIT_MIN = 0.85;
+const FIT_MAX = 1.3;
+/** Kept free at the bottom of the fitted page, so the print never pushes its last line onto the next page. */
+const FIT_SAFETY_PX = 6;
+
+const isPageBreak = (element: Element) => {
+    const style = getComputedStyle(element);
+    return style.breakBefore === "page" || style.pageBreakBefore === "always";
+};
+
+/**
+ * Top-level elements of the first page: everything before the first forced page break (a project appendix
+ * keeps its own size). Empty when the break sits inside a wrapper, as the page cannot be scaled apart from it.
+ */
+function firstPageElements(root: HTMLElement, breaks: HTMLElement[]): HTMLElement[] {
+    const children = Array.from(root.children) as HTMLElement[];
+    const first = breaks[0];
+    if (!first) return children;
+    let topLevel: Element = first;
+    while (topLevel.parentElement && topLevel.parentElement !== root) topLevel = topLevel.parentElement;
+    return children.slice(0, children.indexOf(topLevel as HTMLElement));
+}
+
+/**
+ * Scales the first page (text, spacing, bullets alike, with CSS zoom) to the largest size that still fits the
+ * sheet, within FIT_MIN..FIT_MAX. A page too long even at FIT_MIN is left as it is. Written on the elements, so
+ * the PDF export, which copies them, prints the same page.
+ */
+function scaleToFit(elements: HTMLElement[], bottomOf: (elements: HTMLElement[]) => number, limit: number) {
+    const fits = (zoom: number) => {
+        elements.forEach((element) => { element.style.zoom = String(zoom); });
+        return bottomOf(elements) <= limit;
+    };
+    let best = 1;
+    if (fits(FIT_MAX)) best = FIT_MAX;
+    else if (fits(FIT_MIN)) {
+        let low = FIT_MIN, high = FIT_MAX;
+        while (high - low > 0.005) {
+            const middle = (low + high) / 2;
+            if (fits(middle)) low = middle;
+            else high = middle;
+        }
+        best = Math.floor(low * 1000) / 1000;
+    }
+    elements.forEach((element) => { element.style.zoom = String(best); });
+}
+
 /**
  * Rules every template gets. cv-slot is the empty marker an editor is mounted into: display: contents makes
  * the editor behave as if it were written in the template. --cv-push is set by the preview to show a forced
@@ -42,9 +90,11 @@ interface Props {
     mode?: RenderMode;
     /** Set on the edited resume only: the PDF export reads the element with this id. */
     domId?: string;
+    /** Scale the first page so it fills the sheet (interactive mode). */
+    fitFirstPage?: boolean;
 }
 
-export default function CvmDocument({ template, context, lang, mode = "interactive", domId }: Props) {
+export default function CvmDocument({ template, context, lang, mode = "interactive", domId, fitFirstPage = false }: Props) {
     const rootRef = useRef<HTMLDivElement>(null);
     const output = useMemo(() => getCompiled(template).render(context, mode), [template, context, mode]);
     const css = useMemo(() => scopeCss(template.css, scopeSelector(template)), [template]);
@@ -72,9 +122,9 @@ export default function CvmDocument({ template, context, lang, mode = "interacti
     }, [innerHtml, output.html, mode]);
 
     /**
-     * Shows the pagination the PDF will have: elements with `break-before: page` are pushed to the next page
-     * start, and the page count drives the page separators. Writes only when something changed, so the
-     * ResizeObserver that calls it settles.
+     * Fits the first page if asked, then shows the pagination the PDF will have: elements with
+     * `break-before: page` are pushed to the next page start, and the page count drives the page separators.
+     * Writes only when something changed, so the ResizeObserver that calls it settles.
      */
     const paginate = useCallback(() => {
         const root = rootRef.current;
@@ -83,10 +133,7 @@ export default function CvmDocument({ template, context, lang, mode = "interacti
         const rootTop = rootRect.top;
         // the editor may show the page zoomed (a transform): screen distances are divided back to page pixels
         const scale = root.offsetWidth > 0 ? rootRect.width / root.offsetWidth || 1 : 1;
-        const breaks = Array.from(root.querySelectorAll<HTMLElement>("*")).filter((element) => {
-            const style = getComputedStyle(element);
-            return style.breakBefore === "page" || style.pageBreakBefore === "always";
-        });
+        const breaks = Array.from(root.querySelectorAll<HTMLElement>("*")).filter(isPageBreak);
         const setPush = (element: HTMLElement, push: number) => {
             if (push > 0.5) {
                 element.dataset.cvPush = "";
@@ -98,6 +145,15 @@ export default function CvmDocument({ template, context, lang, mode = "interacti
         };
         // content pixels from the top of page 1 to the element's border box
         const topOf = (element: HTMLElement) => (element.getBoundingClientRect().top - rootTop) / scale - marginTopPx;
+        const bottomOf = (elements: HTMLElement[]) =>
+            Math.max(0, ...elements.map((element) => (element.getBoundingClientRect().bottom - rootTop) / scale - marginTopPx));
+        const children = Array.from(root.children) as HTMLElement[];
+        children.forEach((element) => element.style.removeProperty("zoom"));
+        if (fitFirstPage) {
+            const page = firstPageElements(root, breaks);
+            breaks.forEach((element) => setPush(element, 0));
+            if (page.length) scaleToFit(page, bottomOf, contentHeightPx - FIT_SAFETY_PX);
+        }
         for (const element of breaks) {
             // measured from scratch each time (push removed), so the result is the same on every call: the
             // final layout does not change and the ResizeObserver does not fire again
@@ -120,7 +176,7 @@ export default function CvmDocument({ template, context, lang, mode = "interacti
         }
         const count = Math.max(1, Math.ceil((bottom - marginTopPx - 1) / contentHeightPx));
         setPages((previous) => (previous === count ? previous : count));
-    }, [mode, contentHeightPx, marginTopPx]);
+    }, [mode, contentHeightPx, marginTopPx, fitFirstPage]);
 
     useLayoutEffect(() => {
         const root = rootRef.current;
