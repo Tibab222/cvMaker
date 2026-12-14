@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Briefcase, Download, FileText, LoaderCircle, Mail, Save, Sparkles, Wand2 } from "lucide-react";
+import { Briefcase, Download, FileText, LoaderCircle, Mail, Save, Scaling, Sparkles, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -94,6 +94,28 @@ function AiButton({ view }: { view: EditorView }) {
   );
 }
 
+function FitToPageButton() {
+  const { fitToPage, setFitToPage } = useCVSelection();
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="outline"
+          aria-pressed={fitToPage}
+          onClick={() => setFitToPage(!fitToPage)}
+          className={cn("gap-2", fitToPage && "border-brand/50 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand")}
+        >
+          <Scaling className="size-4" />
+          <span className="hidden lg:inline">Fit to page</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-64">
+        {fitToPage ? "On: " : ""}scales the text and spacing of the first page so it fills the sheet. The appendix keeps its size.
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 export default function EditorTopBar({ view, onViewChange }: { view: EditorView; onViewChange: (view: EditorView) => void }) {
   const { save, isSaving } = useCVSelection();
   const { coverLetter } = useCoverLetterContext();
@@ -114,6 +136,7 @@ export default function EditorTopBar({ view, onViewChange }: { view: EditorView;
       <ViewSwitch view={view} onChange={onViewChange} />
       <div className="flex flex-1 items-center justify-end gap-2">
         {view === "resume" && <TemplatePicker />}
+        {view === "resume" && <FitToPageButton />}
         <StatusMenu />
         <div className="mx-1 h-6 w-px bg-border" />
         <AiButton view={view} />
