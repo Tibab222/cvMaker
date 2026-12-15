@@ -17,5 +17,9 @@ export function cosineSimilarity(a: Float32Array, b: Float32Array): number {
     normB += b[i] * b[i];
   }
 
+  if (normA === 0 || normB === 0) {
+    return 0;
+  }
+
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }

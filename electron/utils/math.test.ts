@@ -14,9 +14,10 @@ describe("cosineSimilarity", () => {
         expect(cosineSimilarity(new Float32Array([1, 0]), new Float32Array([-1, 0]))).toBeCloseTo(-1);
     });
 
-    it("returns NaN when one vector is all zeros", () => {
-        // Documented rather than fixed here: the zero norm makes the ratio 0 / 0.
-        expect(cosineSimilarity(new Float32Array([0, 0]), new Float32Array([1, 2]))).toBeNaN();
+    it("returns 0 when one or both vectors are all zeros", () => {
+        expect(cosineSimilarity(new Float32Array([0, 0]), new Float32Array([1, 2]))).toBe(0);
+        expect(cosineSimilarity(new Float32Array([1, 2]), new Float32Array([0, 0]))).toBe(0);
+        expect(cosineSimilarity(new Float32Array([0, 0]), new Float32Array([0, 0]))).toBe(0);
     });
 });
 
