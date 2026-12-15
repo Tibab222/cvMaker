@@ -29,6 +29,12 @@ export default defineConfig({
         entry: 'electron/preload.ts',
         onstart(options) {
           if (options.startup) {
+            // Some editors, extensions and AI coding tools set ELECTRON_RUN_AS_NODE for the
+            // processes they start, and this plugin passes the environment through to the
+            // spawned Electron, so it would start as plain Node and fail its first `electron`
+            // import (ESM). `scripts/test-db.mjs` sets this on purpose for its own child
+            // process and is unaffected since it doesn't go through this plugin.
+            delete process.env.ELECTRON_RUN_AS_NODE;
             options.startup();
           } else {
             options.reload();
