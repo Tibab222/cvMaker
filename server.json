@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Tibab222/cvmaker",
+  "title": "CV Maker",
+  "description": "Local-first job search in Claude: your profile, applications, job offers and tailored resumes.",
+  "repository": {
+    "url": "https://github.com/Tibab222/cvMaker",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/Tibab222/cvMaker#get-started",
+  "version": "0.3.1",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/Tibab222/cvMaker/releases/download/v0.3.1/cvmaker-mcp.mcpb",
+      "version": "0.3.1",
+      "fileSha256": "36e71e4cf9d5fd8a0ff7cdc85de070e12af5f0cdbec71aac1f4919f1e3db5624",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

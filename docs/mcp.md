@@ -41,3 +41,13 @@ In Claude Code they are slash commands: `/mcp__cvmaker__tailor_resume o42`. In C
 - `mcp-bridge/`: the stdio bridge, without dependencies (`bridge.ts`, run by Node through `cvmaker-mcp.ts` or by the app through `electron/mcp/stdio.ts`). Until the app has written `mcp.json`, the bridge lists every tool from the catalog built into it (`electron/mcp/catalog.ts`), and each call answers with where to download CV Maker.
 - The routes refuse any request coming from a browser (an `Origin` header, or a `Host` other than the loopback address) and any request without the token from `mcp.json`.
 - Set `CVMAKER_MCP_FILE` to point the bridge to another `mcp.json`.
+
+## MCP Bundle and MCP Registry
+
+`npm run build:mcpb` packs the bridge as `dist-mcp/cvmaker-mcp.mcpb` (manifest written by `scripts/mcpb-stage.mjs`). Claude Desktop installs it with a double click and runs it with the Node it ships with, so it works without the app's **Connect to Claude Desktop**. Use one or the other: both add a server named `cvmaker`. Each release attaches the bundle (`.github/workflows/build.yml`).
+
+`server.json` lists CV Maker on the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.Tibab222/cvmaker`, pointing to the bundle of a release. After a release:
+
+1. Download `cvmaker-mcp.mcpb` from the release and get its SHA-256 (`(Get-FileHash cvmaker-mcp.mcpb).Hash.ToLower()` in PowerShell). The bundle is rebuilt on each release, so the hash changes every time.
+2. In `server.json`, set `version`, the package `version`, the tag in `identifier` and `fileSha256`.
+3. `mcp-publisher login github` (once), then `mcp-publisher publish`.

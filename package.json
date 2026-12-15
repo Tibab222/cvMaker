@@ -11,6 +11,7 @@
     "dev": "npm run build:mcp && vite",
     "build": "tsc -b && vite build && npm run build:mcp",
     "build:mcp": "esbuild mcp-bridge/cvmaker-mcp.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist-mcp/cvmaker-mcp.mjs",
+    "build:mcpb": "npm run build:mcp && node scripts/mcpb-stage.mjs && npx -y @anthropic-ai/mcpb@2.1.2 pack dist-mcp/mcpb dist-mcp/cvmaker-mcp.mcpb",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run --project electron --project react",
