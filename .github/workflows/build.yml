@@ -37,6 +37,11 @@ jobs:
       - name: Run Forge Make
         run: npm run make
 
+      # the bundle is the same on every OS: built once
+      - name: Build the MCP Bundle
+        if: matrix.platform == 'win'
+        run: npm run build:mcpb
+
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v3
         if: startsWith(github.ref, 'refs/tags/')
@@ -46,6 +51,7 @@ jobs:
             out/make/**/*.dmg
             out/make/**/*.zip
             out/make/**/*.pkg
+            dist-mcp/cvmaker-mcp.mcpb
           draft: false
           prerelease: false
         env:
