@@ -1,0 +1,50 @@
+name: Browser Extension Check (CI)
+
+# only when the extension changes: it is its own npm project (navigator_extension), the app never imports it
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'navigator_extension/**'
+      - '.github/workflows/extension-ci.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'navigator_extension/**'
+      - '.github/workflows/extension-ci.yml'
+
+jobs:
+  # built for both browsers, then Mozilla's linter: the check addons.mozilla.org runs on each submission
+  verify-extension:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: navigator_extension
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: navigator_extension/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check TypeScript Types
+        run: npm run typecheck
+
+      - name: Run Tests
+        run: npm test
+
+      - name: Build for Chrome
+        run: npm run build:chrome
+
+      - name: Build for Firefox and lint (web-ext)
+        run: npm run lint:firefox
