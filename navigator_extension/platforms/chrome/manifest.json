@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CVMaker",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Save job offers to CVMaker, prefill application forms, and keep track of the applications you send. Nothing is ever submitted for you.",
   "permissions": [
     "activeTab",
