@@ -1,7 +1,7 @@
 import { ProfilesData } from "../../shared/profilesData.interface";
 import * as fs from 'fs';
 import { profilesDir } from "../main.dev";
-import path from "path/win32";
+import path from "path";
 import { VectorService } from "../services/VectorService";
 import { Experience } from "../../shared/Experience.interface";
 import { Project } from "../../shared/projects.interface";
