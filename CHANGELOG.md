@@ -2,6 +2,32 @@
 
 Notable changes per release. Downloads are on the [Releases page](https://github.com/Tibab222/cvMaker/releases).
 
+## 0.3.2
+
+### Fixed
+
+- **macOS and Linux: changes to your profile are saved again.** Experiences, projects, education, skills and personal details were written outside the profile, or not at all. What you typed there before this version has to be entered again. Windows was not affected.
+- Searching for "front end", "front-end" or "frontend" now finds all three spellings, in offers, applications and resumes (#175).
+
+### New
+
+- **Fit to page** in the resume editor: scales the first page so it fills the sheet. The appendix keeps its size (#181).
+- **MCP Bundle**: install CV Maker in Claude Desktop with a double click on `cvmaker-mcp.mcpb`. It is also listed on the MCP Registry (#187).
+
+### Changed
+
+- Slightly larger text in the ATS Classic template (#181).
+- Electron 45.8, with the latest dependency updates (#196).
+
+### For contributors
+
+- First part of the contacts, not visible in the app yet: database, service and follow-up reminders (#156, #171, #177). The screens are open for contributions in #130.
+- `npm run dev` no longer crashes when an editor or AI tool sets `ELECTRON_RUN_AS_NODE` (#186).
+- Test coverage is measured in CI and posted on pull requests (#169), and the browser extension has its own checks (#193).
+- Many more unit tests (#144, #147, #149, #159, #160, #161, #172, #173, #174, #176, #182, #197) and a safer similarity score (#184).
+
+Thanks to @haseemajaz, @jay23606, @lb1192176991-lab, @luxiaoyu070, @mmajjd926-netizen, @nish0024, @OnClickListener2048 and @srijavuppala for their contributions to this release.
+
 ## 0.3.1
 
 ### Security
