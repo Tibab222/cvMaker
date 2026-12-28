@@ -21,8 +21,9 @@ import {
     type ContactSuggestedApplication,
     type ContactSummary,
 } from "../../../shared/contacts.types";
+import { isFollowUpDue, selectContacts } from "../../../shared/contacts";
 import { sameCompany } from "../discovery/DiscoveryManager";
-import { isFollowUpDue, nextFollowUp } from "./followUp";
+import { nextFollowUp } from "./followUp";
 
 /**
  * Contacts: a small local CRM stored in the open profile's database, next to the applications it can be linked to.
@@ -68,9 +69,6 @@ const parseTags = (json: string): string[] => {
         return [];
     }
 };
-
-/** For LIKE ... ESCAPE '\' */
-const likeTerm = (term: string) => `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 const SUMMARY_SELECT = `
     SELECT c.*, (SELECT MAX(i.happened_at) FROM contact_interactions i WHERE i.contact_id = c.id) AS last_contact_at
@@ -174,35 +172,15 @@ export class ContactManager {
         return Boolean(this.db().prepare(`SELECT 1 FROM applications WHERE id = ?`).get(applicationId));
     }
 
-    /** Sorted by name unless asked otherwise; "last contact" puts the most recent first, "follow-up" the most urgent. */
+    /** See `selectContacts` for how they are matched and sorted. */
     public list(query: ContactListQuery = {}): ContactSummary[] {
         if (!this.deps.isReady()) return [];
-        const where: string[] = [];
-        const params: string[] = [];
-        for (const term of (line(query.search) ?? "").split(" ").filter(Boolean)) {
-            where.push(`(c.name || ' ' || IFNULL(c.company, '') || ' ' || IFNULL(c.role, '') || ' ' || IFNULL(c.how_met, '') || ' ' || c.notes || ' ' || c.tags) LIKE ? ESCAPE '\\'`);
-            params.push(likeTerm(term));
-        }
-        const tag = line(query.tag);
-        if (tag) {
-            where.push(`EXISTS (SELECT 1 FROM json_each(c.tags) WHERE json_each.value = ? COLLATE NOCASE)`);
-            params.push(tag);
-        }
-        const rows = this.db().prepare(`${SUMMARY_SELECT} ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`).all(...params) as ContactRow[];
-        const contacts = rows.map((row) => this.toSummary(row));
-
-        const byName = (a: ContactSummary, b: ContactSummary) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-        // missing dates go last in both directions
-        const byDate = (a: string | null, b: string | null, direction: 1 | -1) =>
-            a && b ? direction * (Date.parse(a) - Date.parse(b)) : a ? -1 : b ? 1 : 0;
-        switch (query.sort) {
-            case "last_contact":
-                return contacts.sort((a, b) => byDate(a.last_contact_at, b.last_contact_at, -1) || byName(a, b));
-            case "follow_up":
-                return contacts.sort((a, b) => byDate(a.follow_up_at, b.follow_up_at, 1) || byName(a, b));
-            default:
-                return contacts.sort(byName);
-        }
+        const rows = this.db().prepare(SUMMARY_SELECT).all() as ContactRow[];
+        return selectContacts(rows.map((row) => this.toSummary(row)), {
+            search: line(query.search) ?? undefined,
+            tag: line(query.tag) ?? undefined,
+            sort: query.sort,
+        });
     }
 
     public get(id: string): ContactDetails {

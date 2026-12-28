@@ -19,6 +19,7 @@ import { useProfileStore } from "@/store/profile";
 import Dashboard from "../dashboard/Dashboard";
 import ResumeLibrary from "../resumeLibrary/ResumeLibrary";
 import Opportunities from "../opportunities/Opportunities";
+import Contacts from "../contacts/Contacts";
 import QuestionsLibrary from "../answers/QuestionsLibrary";
 import TimelinePage from "../timeline/TimelinePage";
 
@@ -51,6 +52,8 @@ export default function MainWindow() {
                 return <ResumeLibrary />;
             case Tabs.OPPORTUNITIES:
                 return <Opportunities />;
+            case Tabs.CONTACTS:
+                return <Contacts />;
             case Tabs.QUESTIONS_LIBRARY:
                 return <QuestionsLibrary />;
             default:
