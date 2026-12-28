@@ -32,5 +32,5 @@ Open source (MIT): https://github.com/Tibab222/cvMaker
 - **Support site**: https://github.com/Tibab222/cvMaker/issues
 - **License**: MIT
 - **Privacy policy**: `store/privacy.md`
-- **Notes to reviewer**: `store/reviewer-notes.md`
+- **Notes to reviewer**: kept out of the repository
 - **Source code**: `npm run source:firefox`, then upload `dist/source/cvmaker-extension-source.zip`
