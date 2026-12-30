@@ -1,5 +1,6 @@
-/** "Montréal" and "Montreal", "Ingénieur" and "ingenieur" are the same word. */
-export const foldText = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+import { foldText } from "../../shared/text";
+
+export { foldText };
 
 export const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

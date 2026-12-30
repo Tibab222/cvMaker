@@ -39,7 +39,7 @@ The signed file lands in `dist/signed/`. In Firefox, go to `about:addons`, click
 
 ## Publish a listed version
 
-The listing texts are in `store/`: `listing.md` (name, summary, description, links), `reviewer-notes.md` and `privacy.md`.
+The listing texts are in `store/`: `listing.md` (name, summary, description, links) and `privacy.md`. The notes to the reviewer are kept out of the repository.
 
 1. Bump `version` in `platforms/firefox/manifest.json`, and commit. The source archive holds the last commit, so the script refuses to run with uncommitted changes in `navigator_extension`.
 2. First listed version, by hand: run `npm run package:firefox` and `npm run source:firefox`. On [Submit a New Add-on](https://addons.mozilla.org/developers/addon/submit/), choose **On this site** and upload the `.zip` from `dist/package`. Fill in the listing from `store/listing.md`, and when asked for the source code, upload `dist/source/cvmaker-extension-source.zip`. If you already signed it unlisted with these keys, the add-on exists on your account: open it in the [Developer Hub](https://addons.mozilla.org/developers/addons) and use **Upload New Version** instead.

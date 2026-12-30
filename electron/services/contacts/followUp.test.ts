@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ContactSummary } from "../../../shared/contacts.types";
-import { contactReminder, isFollowUpDue, nextFollowUp } from "./followUp";
+import { contactReminder, nextFollowUp } from "./followUp";
 
 const NOW = new Date("2026-03-15T12:00:00.000Z");
 
@@ -47,24 +47,6 @@ describe("nextFollowUp", () => {
 
     it("returns null when the date the rhythm counts from cannot be read", () => {
         expect(nextFollowUp(contact({ follow_up_every_days: 30 }), "not a date")).toBeNull();
-    });
-});
-
-describe("isFollowUpDue", () => {
-    it("is due in the past and right now", () => {
-        expect(isFollowUpDue("2026-03-14T12:00:00.000Z", NOW)).toBe(true);
-        expect(isFollowUpDue(NOW.toISOString(), NOW)).toBe(true);
-    });
-
-    it("is not due in the future, even by a millisecond", () => {
-        expect(isFollowUpDue("2026-03-15T12:00:00.001Z", NOW)).toBe(false);
-        expect(isFollowUpDue("2026-03-16T12:00:00.000Z", NOW)).toBe(false);
-    });
-
-    it("is not due without a date, or with one that cannot be read", () => {
-        expect(isFollowUpDue(null, NOW)).toBe(false);
-        expect(isFollowUpDue("", NOW)).toBe(false);
-        expect(isFollowUpDue("not a date", NOW)).toBe(false);
     });
 });
 
