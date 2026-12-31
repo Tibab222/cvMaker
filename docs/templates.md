@@ -49,7 +49,7 @@ The three parts are all you need. The `<template>` part may contain the word `<s
 
 | Key | Required | Meaning |
 | --- | --- | --- |
-| `id` | yes | Lowercase letters, digits and `-`. An imported template with the same id as one you already imported replaces it. The built-in ids (`classic`, `ats-classic`, `modern-sidebar`, `elegant`) cannot be used. |
+| `id` | yes | Lowercase letters, digits and `-`. An imported template with the same id as one you already imported replaces it. The built-in ids (`classic`, `ats-classic`, `compact`, `modern-sidebar`, `elegant`) cannot be used. |
 | `name` | yes | Shown in the toolbar button and the gallery. |
 | `description`, `author`, `version` | no | Shown in the gallery. |
 | `page.size` | no | `"A4"` (default) or `"Letter"`. |
