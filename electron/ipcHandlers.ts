@@ -135,7 +135,7 @@ export function registerIpcHandlers() {
     });
 
     ipcMain.handle('generatePdf', async (event, htmlContent, fileName, applicationId?: string) => {
-        return await generatePdf(htmlContent, fileName, applicationId);
+        return await generatePdf(htmlContent, fileName, event.sender.getURL(), applicationId);
     });
 
     ipcMain.handle('syncDb', async (event, profileId: string, experiences: Experience[], projects: Project[]) => {

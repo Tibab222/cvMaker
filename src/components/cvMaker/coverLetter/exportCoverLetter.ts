@@ -1,25 +1,8 @@
 import { api } from "@/api";
 import { toast } from "sonner";
+import { collectDocumentStyles } from "@/lib/documentStyles";
 
 const COVER_LETTER_ELEMENT_ID = "cover-letter-content";
-
-/**
- * Collect every rule of the currently applied stylesheets so the offscreen
- * print window renders with the same Tailwind / CSS output as the preview.
- */
-const collectDocumentStyles = () =>
-  Array.from(document.styleSheets)
-    .map((styleSheet) => {
-      try {
-        return Array.from(styleSheet.cssRules)
-          .map((rule) => rule.cssText)
-          .join("");
-      } catch (e) {
-        console.warn("Could not read stylesheet rules", e);
-        return "";
-      }
-    })
-    .join("\n");
 
 /** Strip the characters that are not allowed in a file name. */
 const sanitizeFileNamePart = (value: string) =>
