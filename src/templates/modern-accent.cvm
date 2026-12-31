@@ -1,0 +1,162 @@
+<cvm version="1">
+<meta>
+{
+  "id": "modern-accent",
+  "name": "Modern Accent",
+  "description": "One column with a header in the accent color and section titles as small tabs. Change the single accent value and every shade follows.",
+  "author": "cvMaker",
+  "version": "1.0.0",
+  "page": { "size": "A4", "margin": "12mm 14mm" },
+  "vars": { "accent": "#0f766e" }
+}
+</meta>
+
+<template>
+<header>
+  {{#if photo}}<img class="photo" src="{{photo}}" alt="">{{/if}}
+  <div class="identity">
+    <h1>{{profile.firstName}} <span class="last">{{profile.lastName}}</span></h1>
+    {{#if header.title}}<p class="headline">{{header.title}}</p>{{/if}}
+    {{#if (or contacts profile.location)}}
+    <ul class="contacts">
+      {{#if profile.location}}<li>{{icon "location" 10}}<span>{{profile.location}}</span></li>{{/if}}
+      {{#each contacts}}<li>{{icon key 10}}<a href="{{url}}">{{label}}</a></li>{{/each}}
+    </ul>
+    {{/if}}
+  </div>
+</header>
+
+{{#if summary}}
+<section class="summary">
+  <h2><span>{{edit "section:summary" "title" (t "summary")}}</span></h2>
+  {{editSummary style="paragraph" class="lead"}}
+</section>
+{{/if}}
+
+{{#if experiences}}
+<section>
+  <h2><span>{{edit "experience:section" "title" (t "experience")}}</span></h2>
+  {{#each experiences}}
+  <article>
+    <div class="line">
+      <h3>{{edit this "jobTitle"}}</h3>
+      <span class="when">{{period startDate endDate "MMM yyyy"}}</span>
+    </div>
+    <p class="where"><span class="org">{{edit this "company"}}</span>{{#if location}} · {{location}}{{/if}}</p>
+    {{#if description}}{{edit this "description" display="bullets"}}{{/if}}
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#if projects}}
+<section>
+  <h2><span>{{edit "project:section" "title" (t "projects")}}</span></h2>
+  {{#each projects}}
+  <article>
+    <div class="line">
+      <h3>{{edit this "title"}}</h3>
+      {{#if startDate}}<span class="when">{{period startDate endDate "MMM yyyy"}}</span>{{/if}}
+    </div>
+    {{#if (or subtitle showCompany link)}}
+    <p class="where">
+      {{#if showCompany}}<span class="org">{{edit this "company" company}}</span>{{/if}}
+      {{#if subtitle}}<span>{{edit this "subtitle"}}</span>{{/if}}
+      {{#if link}}<a href="{{href link}}">{{shortUrl link}}</a>{{/if}}
+    </p>
+    {{/if}}
+    <ul class="cv-bullets">{{#each bullets}}<li>{{edit this "text"}}</li>{{/each}}</ul>
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#if skills}}
+<section>
+  <h2><span>{{edit "section:skills" "title" (t "skills")}}</span></h2>
+  <div class="skills">
+    {{#each (groupBy skills "category" fallback="")}}
+    <div class="skill-group">
+      {{#if key}}<h4>{{key}}</h4>{{/if}}
+      <p class="chips">{{#each items}}<span class="chip">{{name}}{{#if proficiency}} <i>{{proficiency}}</i>{{/if}}</span> {{/each}}</p>
+    </div>
+    {{/each}}
+  </div>
+</section>
+{{/if}}
+
+{{#if education}}
+<section>
+  <h2><span>{{edit "education:section" "title" (t "education")}}</span></h2>
+  {{#each education}}
+  <article>
+    <div class="line">
+      <h3>{{edit this "degree"}}</h3>
+      <span class="when">{{period startDate endDate "yyyy"}}{{#if (future endDate)}} ({{t "expected"}}){{/if}}</span>
+    </div>
+    <p class="where"><span class="org">{{edit this "institution"}}</span>{{#if location}} · {{edit this "location"}}{{/if}}</p>
+    {{#if description}}{{edit this "description" multiline=true class="desc"}}{{/if}}
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+</template>
+
+<style>
+/* Every color below comes from --accent, so changing that one value recolors the whole resume. */
+:scope {
+  /* white on a dark accent, near black on a light one */
+  --on-accent: oklch(from var(--accent) clamp(0.2, (0.7 - l) * 1000, 1) 0 0);
+  /* accent for text on white: never lighter than this, so a light accent stays readable */
+  --accent-text: oklch(from var(--accent) min(l, 0.5) c h);
+  --tint: color-mix(in srgb, var(--accent) 10%, white);
+  --ink: color-mix(in srgb, var(--accent) 12%, #111827);
+  --text: color-mix(in srgb, var(--accent) 8%, #374151);
+  --muted: color-mix(in srgb, var(--accent) 10%, #5b6472);
+
+  font-family: "Public Sans Variable", sans-serif;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+header { display: flex; align-items: center; gap: 6mm; padding: 6mm 7mm; margin-bottom: 5mm; border-radius: 3mm; background: var(--accent); color: var(--on-accent); break-inside: avoid; }
+.photo { width: 27mm; height: 27mm; flex-shrink: 0; border-radius: 9999px; object-fit: cover; border: 1mm solid var(--on-accent); }
+.identity { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.1; font-weight: 300; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+h1 .last { font-weight: 800; }
+.headline { margin-top: 1mm; font-size: 13px; line-height: 1.35; font-weight: 500; }
+.contacts { list-style: none; margin-top: 3mm; display: flex; flex-wrap: wrap; gap: 1mm 5mm; font-size: 9.5px; }
+.contacts li { display: flex; align-items: center; gap: 1.5mm; min-width: 0; overflow-wrap: anywhere; }
+.contacts a { color: inherit; }
+.contacts .cv-icon { flex-shrink: 0; }
+
+section { margin-bottom: 4.5mm; }
+section:last-child { margin-bottom: 0; }
+h2 { margin-bottom: 2.5mm; border-bottom: 1.5px solid var(--accent); break-after: avoid; line-height: 1; }
+h2 > span { display: inline-block; padding: 1.3mm 3.2mm 1.1mm; border-radius: 1.5mm 1.5mm 0 0; background: var(--accent); color: var(--on-accent); font-size: 10.5px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em; }
+
+article { break-inside: avoid; }
+article + article { margin-top: 3.2mm; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; }
+h3 { font-size: 12px; line-height: 1.3; font-weight: 700; color: var(--ink); }
+.when { flex-shrink: 0; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.where { color: var(--muted); font-size: 10px; }
+.where .org { font-weight: 600; color: var(--accent-text); }
+.where > span + span::before, .where > span + a::before { content: "· "; color: var(--muted); font-weight: 400; }
+.where a { color: var(--accent-text); }
+.desc { margin-top: 0.8mm; white-space: pre-line; }
+
+.cv-bullets { list-style: none; margin-top: 1mm; display: flex; flex-direction: column; gap: 0.6mm; }
+.cv-bullets li { position: relative; padding-left: 4mm; }
+.cv-bullets li::before { content: ""; position: absolute; left: 0.6mm; top: 0.52em; width: 1.3mm; height: 1.3mm; border-radius: 0.3mm; background: var(--accent); }
+
+.skills { display: flex; flex-direction: column; gap: 1.8mm; }
+.skill-group { display: grid; grid-template-columns: 32mm 1fr; gap: 3mm; align-items: baseline; break-inside: avoid; }
+.skill-group:not(:has(h4)) { grid-template-columns: 1fr; }
+h4 { font-size: 10px; font-weight: 700; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 1mm 1.4mm; }
+.chip { padding: 0.4mm 2mm; border-radius: 1mm; background: var(--tint); color: var(--ink); font-size: 9.5px; font-weight: 500; }
+.chip i { color: var(--muted); font-weight: 400; }
+</style>
+</cvm>
