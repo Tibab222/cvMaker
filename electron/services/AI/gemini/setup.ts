@@ -4,6 +4,12 @@ import { GeminiManager } from "./GeminiManager";
 import { GoogleGenAI } from "@google/genai";
 import { DEFAULT_MODEL } from "./constants";
 
+/** The text of an error, with the API key taken out wherever it appears. */
+export function redact(error: unknown, secret: string): string {
+    const text = error instanceof Error ? error.message : String(error);
+    return secret ? text.split(secret).join('[redacted]') : text;
+}
+
 export class GeminiSetup implements IAIProviderSetup<GeminiManager> {
     readonly providerName: string = 'gemini';
     constructor(private configManager: ConfigurationManager) {}
@@ -36,7 +42,11 @@ export class GeminiSetup implements IAIProviderSetup<GeminiManager> {
 
             return true;
         } catch (error) {
-            console.warn(`[GeminiSetup] Failed to detect Gemini with provided API key. Error: ${error}`, error instanceof Error ? error.message : error);
+            // An SDK error can carry the key in a URL or a header, and this line lands in
+            // bug reports, so the key is taken out before anything is printed.
+            console.warn(
+                `[GeminiSetup] Failed to detect Gemini with the provided API key. Error: ${redact(error, keyToTest)}`,
+            );
             return false;
         }
     }
