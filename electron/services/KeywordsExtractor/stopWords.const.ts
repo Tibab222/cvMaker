@@ -100,5 +100,7 @@ export const TECH_WHITELIST = new Set([
     'node', 'express', 'django', 'flask', 'spring', 'laravel', 'symfony', 'rails', 
     'postgresql', 'mysql', 'mongodb', 'redis', 'elasticsearch', 'rabbitmq', 
     'tensorflow', 'pytorch', 'scikit-learn', 'keras', 'opencv', 'rust', 'dart', 'flutter', 'react-native', 'xamarin', 'unity', 'unreal',
-    'ci/cd', 'node.js'
+    'ci/cd', 'node.js',
+    'python', 'java', 'javascript', 'typescript', 'ruby', 'php', 'kotlin', 'swift', 'scala', 'perl', 'lua', 'haskell', 'elixir', 'clojure',
+    'matlab', 'julia', 'groovy', 'fortran', 'cobol', 'solidity', 'powershell', 'sass', 'jquery', 'redux', 'svelte', 'tailwind', 'next.js', 'nuxt'
 ]);
