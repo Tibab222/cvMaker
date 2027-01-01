@@ -10,12 +10,14 @@ export function useContacts() {
   const [contacts, setContacts] = useState<ContactSummary[] | null>(null);
   const profileId = useProfileStore((state) => state.id);
 
-  useEffect(() => {
+  const refresh = useCallback(() => {
     api.contacts.list().then(setContacts).catch((error) => {
       toast.error(`Could not load your contacts: ${errorMessage(error)}`);
-      setContacts([]);
+      setContacts((current) => current ?? []);
     });
-  }, [profileId]);
+  }, []);
+
+  useEffect(refresh, [profileId, refresh]);
 
   const addContact = useCallback(async (input: ContactInput) => {
     const result = await api.contacts.create(input);
@@ -23,5 +25,5 @@ export function useContacts() {
     return result;
   }, []);
 
-  return { contacts, addContact };
+  return { contacts, addContact, refresh };
 }

@@ -295,6 +295,8 @@ export interface ContactReminder extends ReminderBase {
   contact_id: string;
   contact_name: string;
   company_name: string | null;
+  /** For the user only: Claude reads the reminders too, and there is no permission for contact notes yet. */
+  last_note: string | null;
 }
 
 export type Reminder = ApplicationReminder | ContactReminder;

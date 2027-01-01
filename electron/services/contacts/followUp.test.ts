@@ -21,6 +21,7 @@ function contact(overrides: Partial<ContactSummary> = {}): ContactSummary {
         created_at: "2026-01-01T09:00:00.000Z",
         updated_at: "2026-01-01T09:00:00.000Z",
         last_contact_at: null,
+        last_note: null,
         follow_up_at: null,
         ...overrides,
     };
@@ -52,7 +53,7 @@ describe("nextFollowUp", () => {
 
 describe("contactReminder", () => {
     it("describes a follow-up due 3 days ago", () => {
-        expect(contactReminder(contact({ follow_up_at: "2026-03-12T12:00:00.000Z" }), NOW)).toEqual({
+        expect(contactReminder(contact({ follow_up_at: "2026-03-12T12:00:00.000Z", last_note: "I owe her a coffee" }), NOW)).toEqual({
             id: "contact_follow_up_c1",
             kind: "contact_follow_up",
             contact_id: "c1",
@@ -61,6 +62,7 @@ describe("contactReminder", () => {
             date: "2026-03-12T12:00:00.000Z",
             days: 3,
             detail: "Recruiter",
+            last_note: "I owe her a coffee",
         });
     });
 

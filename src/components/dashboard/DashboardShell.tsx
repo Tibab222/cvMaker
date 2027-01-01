@@ -7,12 +7,13 @@ import StatsRow from "./StatsRow";
 import PipelineSection from "./PipelineSection";
 import MarketPanel from "./MarketPanel";
 import JobDrawer from "./JobDrawer";
+import ContactSheet from "../contacts/ContactSheet";
 import PageHeader from "../general/PageHeader";
 import { useDashboard } from "./provider/hook";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 
 export default function DashboardShell() {
-  const { applications, reminders, silentApplications } = useDashboard();
+  const { applications, reminders, silentApplications, selectedContactId, openContact, openApplication, refetchReminders } = useDashboard();
   // long silences count once: they are reviewed together
   const urgent = reminders.filter((r) => r.kind !== "stale_draft").length + (silentApplications.length > 0 ? 1 : 0);
   const [adding, setAdding] = useState(false);
@@ -59,6 +60,15 @@ export default function DashboardShell() {
       </motion.main>
 
       <JobDrawer />
+      <ContactSheet
+        contactId={selectedContactId}
+        onClose={() => openContact(null)}
+        onChanged={() => void refetchReminders()}
+        onOpenApplication={(id) => {
+          openContact(null);
+          openApplication(id);
+        }}
+      />
     </>
   );
 }

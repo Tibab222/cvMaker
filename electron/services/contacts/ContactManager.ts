@@ -39,6 +39,7 @@ export interface ContactManagerDeps {
 interface ContactRow extends Omit<Contact, "tags"> {
     tags: string;
     last_contact_at: string | null;
+    last_note: string | null;
 }
 
 type EditableFields = Omit<Contact, "id" | "created_at" | "updated_at">;
@@ -70,10 +71,13 @@ const parseTags = (json: string): string[] => {
     }
 };
 
-const SUMMARY_SELECT = `
-    SELECT c.*, (SELECT MAX(i.happened_at) FROM contact_interactions i WHERE i.contact_id = c.id) AS last_contact_at
-    FROM contacts c
+const SUMMARY_COLUMNS = `
+    c.*,
+    (SELECT MAX(i.happened_at) FROM contact_interactions i WHERE i.contact_id = c.id) AS last_contact_at,
+    (SELECT i.note FROM contact_interactions i WHERE i.contact_id = c.id AND i.note <> ''
+     ORDER BY i.happened_at DESC, i.id DESC LIMIT 1) AS last_note
 `;
+const SUMMARY_SELECT = `SELECT ${SUMMARY_COLUMNS} FROM contacts c`;
 
 export class ContactManager {
     private readonly deps: ContactManagerDeps;
@@ -104,7 +108,7 @@ export class ContactManager {
             created_at: row.created_at,
             updated_at: row.updated_at,
         };
-        return { ...contact, last_contact_at: row.last_contact_at, follow_up_at: nextFollowUp(contact, row.last_contact_at) };
+        return { ...contact, last_contact_at: row.last_contact_at, last_note: row.last_note, follow_up_at: nextFollowUp(contact, row.last_contact_at) };
     }
 
     private summary(id: string): ContactSummary {
@@ -287,8 +291,7 @@ export class ContactManager {
     public contactsForApplication(applicationId: string): ApplicationContact[] {
         if (!this.deps.isReady() || typeof applicationId !== "string") return [];
         const rows = this.db().prepare(`
-            SELECT c.*, l.role AS link_role,
-                   (SELECT MAX(i.happened_at) FROM contact_interactions i WHERE i.contact_id = c.id) AS last_contact_at
+            SELECT ${SUMMARY_COLUMNS}, l.role AS link_role
             FROM contact_applications l
             JOIN contacts c ON c.id = l.contact_id
             WHERE l.application_id = ?

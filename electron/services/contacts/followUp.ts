@@ -31,5 +31,6 @@ export function contactReminder(contact: ContactSummary, now = new Date()): Cont
         date: contact.follow_up_at,
         days: Math.floor((now.getTime() - Date.parse(contact.follow_up_at)) / DAY_MS),
         detail: contact.role,
+        last_note: contact.last_note,
     };
 }

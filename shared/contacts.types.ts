@@ -55,6 +55,8 @@ export interface ContactInteractionInput {
 export interface ContactSummary extends Contact {
     /** Latest interaction, null before the first one. */
     last_contact_at: string | null;
+    /** What was last written about them, in the latest interaction that has a note. */
+    last_note: string | null;
     /** When to reach out again: the explicit date, else the rhythm counted from the last contact. */
     follow_up_at: string | null;
 }

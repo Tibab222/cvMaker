@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { format, formatDistanceToNow, isFuture } from "date-fns";
 import {
   Building2,
@@ -33,11 +33,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn, relativeDay } from "@/lib/utils";
 import { listItem } from "@/lib/motion";
+import { useAutosave } from "@/lib/useAutosave";
 import { ApplicationEventType, JobApplicationStatus } from "@shared/jobApplications.type";
 import { useDashboard } from "./provider/hook";
 import { mapApplicationWithEventsToJobCard, STATUS_META } from "./mapApplicationToJabCard";
 import ResumePreviewDialog from "./ResumePreviewDialog";
 import AddApplicationDialog from "./AddApplicationDialog";
+import AutosaveStatus from "../general/AutosaveStatus";
 import EmptyState from "../general/EmptyState";
 import ApplicationInterviewQuestions from "../answers/ApplicationInterviewQuestions";
 import { Tabs as AppTabs, useUiStore } from "@/store/ui";
@@ -223,32 +225,7 @@ function NotesPanel({ job }: { job: JobCard }) {
   const { updateDetails } = useDashboard();
   const [notes, setNotes] = useState(job.notes);
   const [contact, setContact] = useState(job.recruiterContact);
-  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
-  // what the database holds, so "dirty" clears as soon as a save succeeds
-  const [saved, setSaved] = useState({ notes: job.notes, contact: job.recruiterContact });
-  const dirty = notes !== saved.notes || contact !== saved.contact;
-
-  const save = useCallback(async () => {
-    if (!dirty) return;
-    setState("saving");
-    const snapshot = { notes, contact };
-    const ok = await updateDetails(job.id, { notes: snapshot.notes, recruiter_contact: snapshot.contact });
-    if (ok) setSaved(snapshot);
-    setState(ok ? "saved" : "idle");
-  }, [contact, dirty, job.id, notes, updateDetails]);
-
-  // autosave a moment after the user stops typing
-  useEffect(() => {
-    if (!dirty) return;
-    const timer = window.setTimeout(() => void save(), 900);
-    return () => window.clearTimeout(timer);
-  }, [dirty, save]);
-
-  useEffect(() => {
-    if (state !== "saved") return;
-    const timer = window.setTimeout(() => setState("idle"), 1600);
-    return () => window.clearTimeout(timer);
-  }, [state]);
+  const { state, saveNow } = useAutosave({ notes, recruiter_contact: contact }, (details) => updateDetails(job.id, details));
 
   return (
     <div className="space-y-4">
@@ -260,7 +237,7 @@ function NotesPanel({ job }: { job: JobCard }) {
           id="recruiter-contact"
           value={contact}
           onChange={(e) => setContact(e.target.value)}
-          onBlur={() => void save()}
+          onBlur={saveNow}
           placeholder="Name, email, phone…"
           className="bg-surface-elevated"
         />
@@ -270,26 +247,13 @@ function NotesPanel({ job }: { job: JobCard }) {
           <label className="flex items-center gap-1.5 text-sm font-medium text-foreground" htmlFor="prep-notes">
             <Pencil className="size-3.5 text-muted-foreground" /> Notes & interview prep
           </label>
-          <AnimatePresence mode="wait">
-            {state !== "idle" && (
-              <motion.span
-                key={state}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"
-              >
-                {state === "saving" ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3 text-emerald-600" />}
-                {state === "saving" ? "Saving…" : "Saved"}
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <AutosaveStatus state={state} />
         </div>
         <Textarea
           id="prep-notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          onBlur={() => void save()}
+          onBlur={saveNow}
           placeholder={"Questions to ask, salary expectations, what you know about the team…"}
           className="min-h-56 bg-surface-elevated text-sm leading-relaxed"
         />

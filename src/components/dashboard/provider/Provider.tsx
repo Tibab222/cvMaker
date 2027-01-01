@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { DashboardContext } from "./Context";
 import type { KeywordStat } from "@shared/Keywords.types";
 import { api } from "@/api";
+import { useUiStore } from "@/store/ui";
 import {
   JobApplicationStatus,
   type Application,
@@ -38,6 +39,7 @@ export interface DashboardContextType {
   openContact: (id: string | null) => void;
   updateApplicationStatus: (id: string, newStatus: JobApplicationStatus) => Promise<void>;
   refetchApplications: () => Promise<void>;
+  refetchReminders: () => Promise<void>;
   getApplicationInfos: (applicationId: string) => Promise<ApplicationWithEvents | null>;
   deleteApplication: (id: string) => Promise<boolean>;
   addEvent: (applicationId: string, dto: NewApplicationEventDto) => Promise<boolean>;
@@ -58,9 +60,12 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [silentApplications, setSilentApplications] = useState<SilentApplication[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);
+  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(() => useUiStore.getState().applicationToOpen);
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+
+  // opened once, not each time the user comes back to the dashboard
+  useEffect(() => useUiStore.setState({ applicationToOpen: null }), []);
 
   const fetchApplications = useCallback(async () => {
     try {
@@ -315,6 +320,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         openContact: setSelectedContactId,
         updateApplicationStatus,
         refetchApplications: fetchApplications,
+        refetchReminders: fetchReminders,
         getApplicationInfos,
         deleteApplication,
         addEvent,
