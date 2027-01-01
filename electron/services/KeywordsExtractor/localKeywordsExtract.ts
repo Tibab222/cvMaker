@@ -284,7 +284,9 @@ export class LocalkeywordsExtractor {
     // or glued between a lowercase letter and a capitalised word ("React.You",
     // when the offer forgot the space). The dot inside a name (Node.js,
     // ASP.NET, Socket.IO) is neither, so the name stays in one piece.
-    private static SENTENCE_DOT = String.raw`\.+(?=\s|$)|(?<=[a-z0-9)])\.(?=[A-Z][a-z])`;
+    // (?<!\.) starts a run of dots at its first dot only, so a long run with no
+    // space after it is read once, not once per dot.
+    private static SENTENCE_DOT = String.raw`(?<!\.)\.+(?=\s|$)|(?<=[a-z0-9)])\.(?=[A-Z][a-z])`;
 
     private static extractRakeChunks(text: string): string[] {
         const sortedStopWords = Array.from(this.BOUNDARY_WORDS)
