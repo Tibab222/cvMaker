@@ -64,7 +64,8 @@ const waitForRender = async (window: BrowserWindow, timeoutMs = 5000): Promise<v
   }
 };
 
-export const generatePdf = async (htmlContent: string, fileName: string, applicationId?: string) => {
+/** @param pageUrl the page the HTML comes from: the bundled fonts only load for a page of the same origin */
+export const generatePdf = async (htmlContent: string, fileName: string, pageUrl: string, applicationId?: string) => {
   const printWindow = new BrowserWindow({
     show: false,
     webPreferences: { offscreen: true, nodeIntegration: false },
@@ -72,7 +73,8 @@ export const generatePdf = async (htmlContent: string, fileName: string, applica
 
   try {
     await printWindow.loadURL(
-      `data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`
+      `data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`,
+      { baseURLForDataURL: pageUrl }
     );
 
     await waitForRender(printWindow);

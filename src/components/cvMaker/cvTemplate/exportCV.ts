@@ -1,5 +1,6 @@
 import { api } from "@/api";
 import { toast } from "sonner";
+import { collectDocumentStyles } from "@/lib/documentStyles";
 import { useTemplateStore } from "@/store/templates";
 
 /** Strip the characters that are not allowed in a file name. */
@@ -21,22 +22,7 @@ export const exportToPdf = async (companyName?: string, roleName?: string, appli
   // the page size and margins belong to the template: they replace the default A4 / 15mm print rules
   const { size, margin } = useTemplateStore.getState().get(element.getAttribute("data-cvm") ?? undefined).template.meta.page;
 
-  // const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
-  //   .map(s => s.outerHTML)
-  //   .join('');
-  
-  const styleContent = Array.from(document.styleSheets)
-    .map((styleSheet) => {
-      try {
-        return Array.from(styleSheet.cssRules)
-          .map((rule) => rule.cssText)
-          .join("");
-      } catch (e) {
-        console.warn("Could not read stylesheet rules", e);
-        return "";
-      }
-    })
-    .join("\n");
+  const styleContent = collectDocumentStyles();
 
   const fullHTML = `
     <!DOCTYPE html>
