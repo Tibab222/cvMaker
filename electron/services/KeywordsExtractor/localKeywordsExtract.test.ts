@@ -137,11 +137,41 @@ describe('extractKeywords', () => {
             );
         });
 
-        it.fails('keeps a dotted product name whole', () => {
+        it('keeps a dotted product name whole', () => {
             const keywords = extract('Node.js and Next.js');
 
             expect(keywords).toContain('Node.js');
             expect(keywords).toContain('Next.js');
+        });
+
+        it('keeps other dotted names whole, also at the end of a sentence', () => {
+            const keywords = extract('Stack: ASP.NET, Socket.IO, D3.js. Knowledge of Vue.js.');
+
+            for (const name of ['ASP.NET', 'Socket.IO', 'D3.js', 'Vue.js']) {
+                expect(keywords).toContain(name);
+            }
+            for (const piece of ['js', 'ASP', 'NET', 'IO', 'Vue']) {
+                expect(keywords).not.toContain(piece);
+            }
+        });
+
+        it('leaves abbreviations made of single letters out', () => {
+            const keywords = extract('Cloud providers (e.g. AWS), based in the U.S. We use Node.js, i.e. JavaScript.');
+
+            expect(keywords).toContain('AWS');
+            expect(keywords).toContain('Node.js');
+            for (const abbreviation of ['e.g', 'i.e', 'U.S', 'e.g.', 'i.e.', 'U.S.']) {
+                expect(keywords).not.toContain(abbreviation);
+            }
+            expect(keywords.every((keyword) => keyword.length > 1)).toBe(true);
+        });
+
+        it('still splits two sentences that have no space between them', () => {
+            const keywords = extract('You will build pages with React.You will deploy them with Docker.');
+
+            expect(keywords).toContain('React');
+            expect(keywords).toContain('Docker');
+            expect(keywords.some((keyword) => keyword.includes('React.'))).toBe(false);
         });
 
         it.fails('keeps a skill that stands next to a common word', () => {

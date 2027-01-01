@@ -282,6 +282,17 @@ export class LocalkeywordsExtractor {
         return result;
     }
 
+    // A dot that ends a sentence: followed by a space or the end of the text,
+    // or glued between a lowercase letter and a capitalised word ("React.You",
+    // when the offer forgot the space). The dot inside a name (Node.js,
+    // ASP.NET, Socket.IO) is neither, so the name stays in one piece.
+    // The last part takes abbreviations apart (e.g., i.e., U.S.): a dot between
+    // two single letters. Their pieces are one letter long and are dropped later,
+    // so they do not come out as keywords.
+    // (?<!\.) starts a run of dots at its first dot only, so a long run with no
+    // space after it is read once, not once per dot.
+    private static SENTENCE_DOT = String.raw`(?<!\.)\.+(?=\s|$)|(?<=[a-z0-9)])\.(?=[A-Z][a-z])|(?<=\b[A-Za-z])\.(?=[A-Za-z]\b)`;
+
     private static extractRakeChunks(text: string): string[] {
         const sortedStopWords = Array.from(this.BOUNDARY_WORDS)
             .map(w => this.escapeRegExp(w as string))
@@ -290,8 +301,8 @@ export class LocalkeywordsExtractor {
         const cleanText = text.replace(/\s+/g, ' ');
 
         const chunks = cleanText
-            .replace(regexStopWords, '.')
-            .split(/[.,;:!?\n()[\]{}]/)
+            .replace(regexStopWords, '\n')
+            .split(new RegExp(`[,;:!?\\n()[\\]{}]|${this.SENTENCE_DOT}`))
             .map(chunk => chunk.trim())
             .filter(chunk => {
                 const wordCount = chunk.split(/\s+/).length;
@@ -313,7 +324,7 @@ export class LocalkeywordsExtractor {
     }
 
     private static extractNouns(text: string): string[] {
-        const sentences = text.split(/[.?!;\n]+/).map(s => s.trim()).filter(s => s.length > 0);
+        const sentences = text.split(new RegExp(`[?!;\\n]+|${this.SENTENCE_DOT}`)).map(s => s.trim()).filter(s => s.length > 0);
         const nouns: string[] = [];
         for (const sentence of sentences) {
             const sentDoc = nlp(sentence);
