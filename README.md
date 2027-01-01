@@ -73,16 +73,20 @@ You choose what Claude can read and change, area by area. Contact details and yo
 
 - **No AI needed**: matching and scoring run offline.
 - **Local**: [Ollama](https://ollama.com), detected and set up by the app.
-- **Cloud**: OpenAI, Gemini or Claude with your own API key.
+- **Cloud**: Gemini with your own API key.
 
 ## Develop
+
+You need [Node.js](https://nodejs.org) 24.15 or later (22.22.2 or later also works in the 22 line).
 
 ```bash
 git clone https://github.com/Tibab222/cvMaker.git
 cd cvMaker
-npm install
+npm ci --ignore-scripts
 npm run dev
 ```
+
+The app opens with no profile: create one with made-up data to try it. If something fails, see [Setup](CONTRIBUTING.md#setup).
 
 **Stack:** Electron · React · TypeScript · Tailwind · shadcn/ui · Zustand · SQLite · transformers.js (MiniLM embeddings)
 
@@ -112,7 +116,9 @@ navigator_extension/   browser extension
 
 ## Contribute
 
-Ideas, bugs and PRs are welcome. Start with a [good first issue](https://github.com/Tibab222/cvMaker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or open your own. [ARCHITECTURE.md](ARCHITECTURE.md) shows where things live.
+Ideas, bugs and PRs are welcome. The [roadmap](https://github.com/Tibab222/cvMaker/issues/142) shows what is planned and what is open. Start with a [good first issue](https://github.com/Tibab222/cvMaker/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or open your own. [ARCHITECTURE.md](ARCHITECTURE.md) shows where things live.
+
+Found a security problem? Please report it privately: [SECURITY.md](SECURITY.md).
 
 If CV Maker helps your job search, a star helps others find it.
 

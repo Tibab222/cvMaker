@@ -1,28 +1,44 @@
-# Contributing to CV Maker Engine
+# Contributing to CV Maker
 
-First off, thank you for considering contributing to CV Maker Engine! This is an open-source, community-driven project built to help students and job seekers automate resume matching for free.
+Thank you for your interest in CV Maker! It is a free, open-source app that helps people with their job search, on their own computer. Code, tests, templates, bug reports and ideas are all welcome, whatever your level.
 
-Whether you want to optimize our local NLP logic, fix a bug, or completely redesign a React component, your help is welcome!
+## Find something to do
 
-## Architecture & Design Suggestions (Seniors Welcome!)
-As a computer engineering student, I built the core skeleton of this resume builder system, but I am fully aware that it is far from perfect! 
+1. Look at the [roadmap](https://github.com/Tibab222/cvMaker/issues/142): what is being built, and what is open to everyone.
+2. Pick an [issue](https://github.com/Tibab222/cvMaker/issues):
+   * `good first issue`: small, with the cases to cover or the files to touch. Perfect to get started.
+   * `help wanted`: bigger features, open to anyone.
+3. **Leave a comment on the issue** before you start, so we can assign it to you and avoid duplicate work.
 
-If you are a senior developer or have any suggestion to improve the system, **I am deeply open to your feedback, structural criticism, and suggestions.** If you see a fundamental flaw or an optimization opportunity (especially in the vectorization or scoring logic), please open an Issue to discuss it or start a discussion. I’m here to learn!
+Can't work on it anymore? No problem, just say so and we will free the issue.
 
-## How Can I Contribute?
+Your own idea is welcome too: open an issue or a [discussion](https://github.com/Tibab222/cvMaker/discussions) first if it is more than a small fix. Feedback on the architecture counts as well, especially on the matching and scoring.
 
-### 1. Find an Issue
-Look at the [Issues](https://github.com/Tibab222/cvMaker/issues) tab. We use specific labels to help you find your way:
-* `good first issue`: Perfect for getting started or for quick UI/UX improvements.
-* `help wanted`: Core features, algorithms, or refactoring needs.
+## Setup
 
-Before starting to code, please **leave a comment on the issue** so we can assign it to you and avoid duplicate work!
+You need [Node.js](https://nodejs.org) 24.15 or later (CI runs Node 24; 22.22.2 or later also works in the 22 line).
 
-### 2. Project Layout Reminders
+```bash
+git clone https://github.com/<your-account>/cvMaker.git
+cd cvMaker
+npm ci --ignore-scripts
+npm run dev
+```
+
+* **Why `--ignore-scripts`:** the native modules come prebuilt for Windows, macOS and Linux. Without this option, npm may compile `better-sqlite3` again, which fails if you have no C++ build tools.
+* **Why `npm ci` and not `npm install`:** it leaves `package-lock.json` untouched, so it stays out of your pull request.
+* **Try it with made-up data.** The app opens with no profile: create one with a fake name and a few experiences. If you also use the installed app, both share the same data folder ([where it is](ARCHITECTURE.md#where-the-data-lives)).
+* **Never put a real resume, email or phone number** in an issue, a test or a screenshot, not even yours.
+
+The browser extension is a separate npm project: see [its readme](navigator_extension/readme.md).
+
+## Find your way in the code
+
 [ARCHITECTURE.md](ARCHITECTURE.md) maps every folder and service, and shows how to add an IPC call. In short:
-* 🖥️ **Electron / Backend:** `electron/services/` (Vector DB, local extraction logic).
-* ⚛️ **Frontend UI:** `src/components/` (React components, layouts, Tailwind styles). Note: `src/` is the source for everything related to frontend.
-* 🔄 **Shared Types:** `shared/` (Interfaces used by both IPC sides).
+
+* **Main process:** `electron/`, with the logic in `electron/services/`
+* **Interface:** `src/` (React, Tailwind)
+* **Types used by both:** `shared/`
 
 ## Tests
 
@@ -42,14 +58,22 @@ We use [Vitest](https://vitest.dev). Run `npm test` once, or `npm run test:watch
 
 ## Workflow
 
-1. **Fork** the repository.
-2. Create a new branch for your feature (`git checkout -b feature/amazing-ui`).
-3. Code your changes (ensure your dev environment runs smoothly with `npm run dev`), and run `npm test` (plus `npm run test:db` if you changed the database).
-4. **Document your work:** If your feature adds new services or modifies existing IPC endpoints, please add clear code comments or update the README.md.
-5. Commit your changes cleanly.
-6. Push to your branch and open a **Pull Request (PR)** against the `main` branch. The PR template lists what to check before asking for review.
+1. **Fork** the repository and create a branch (`git checkout -b feature/amazing-ui`).
+2. Make your changes. One subject per pull request: small ones are reviewed faster.
+3. Check them: `npm run lint`, `npm run typecheck`, `npm test` (plus `npm run test:db` if you changed the database), and try them in the app with `npm run dev`.
+4. If you add a service or change an IPC call, update [ARCHITECTURE.md](ARCHITECTURE.md) or add a clear code comment.
+5. Open a **pull request** against `main` and fill in the template. Add a screenshot for anything visible.
 
-## Code of Conduct & Communication
-This project is maintained with a mindset of mentorship and learning. Be kind, helpful, and open to feedback. There is no such thing as a perfect codebase, we are all here to learn and build a cool product together! By taking part, you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+Something you could not test? Say it in the pull request, we will try it on our side.
 
-**Need to chat?** If you have questions about the architecture, want to bounce an idea before coding, or just want to sync up, feel free to open a GitHub Discussion or reach out directly on Discord: `tibabb`
+**AI tools are fine.** You remain responsible for what you send: read it, test it, and be ready to answer questions about it.
+
+## Security
+
+Please don't open a public issue for a security problem: see [SECURITY.md](SECURITY.md).
+
+## Code of Conduct and questions
+
+Be kind, helpful and open to feedback: we are all here to learn and build something useful together. By taking part, you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Questions about the code, or an idea to talk through before coding? Open a [discussion](https://github.com/Tibab222/cvMaker/discussions), or reach out on Discord: `tibabb`
