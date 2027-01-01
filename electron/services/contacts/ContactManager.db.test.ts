@@ -36,7 +36,7 @@ describe('migration 12', () => {
     old.prepare(`INSERT INTO interview_questions (id, question) VALUES ('q1', 'Tell me about yourself')`).run();
     old.prepare(`INSERT INTO interview_question_applications (question_id, application_id) VALUES ('q1', 'a1')`).run();
 
-    runMigrations(old, MIGRATIONS, 'test');
+    runMigrations(old, MIGRATIONS.slice(0, 12), 'test');
 
     expect(old.pragma('user_version', { simple: true })).toBe(12);
     expect(old.prepare(`SELECT status FROM applications WHERE id = 'a1'`).get()).toEqual({ status: 'INTERVIEW' });
