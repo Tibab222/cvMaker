@@ -18,7 +18,7 @@ export class LocalkeywordsExtractor {
     // otherwise-good compounds (e.g. "extensive experience in integrating with
     // vendors" becomes orphan fragments "extensive" / "integrating"). They're
     // still rejected, just at the final validity-filter stage instead, which
-    // discards the whole candidate rather than mangling it into pieces.
+    // discards the phrase but lets known technologies stand on their own.
     private static BOUNDARY_WORDS = new Set<string>();
     private static language: Language = Language.ENGLISH;
 
@@ -313,7 +313,25 @@ export class LocalkeywordsExtractor {
             return chunk.replace(/^[^a-zA-Z0-9+#]+|[^a-zA-Z0-9+#]+$/g, '').trim();
         }).filter(chunk => chunk.length > 1);
 
-        return Array.from(new Set(cleanedChunks));
+        // Recover only whole skill names from a rejected phrase. "Write" can
+        // introduce code ("Write React") or a useful compound ("write access").
+        const candidates = cleanedChunks.flatMap(chunk => {
+            if (!chunk.includes(' ')) return [chunk];
+            const words = chunk.split(' ');
+            const startsWithWrite = this.language === Language.ENGLISH && /^write /i.test(chunk);
+            if (!startsWithWrite && !this.hasStopWord(words)) return [chunk];
+
+            const skills = words.filter((word, index) => {
+                if (!TECH_WHITELIST.has(word.toLowerCase())) return false;
+                // A bare lowercase word after a subject can be a verb ("teams
+                // react"). Accept it after an action ("use react") instead.
+                if (this.language !== Language.ENGLISH || index === 0 || !/^[a-z]+$/.test(word)) return true;
+                const previous = words[index - 1].toLowerCase();
+                return previous === 'write' || EN_STOP_WORDS.verbs.includes(previous);
+            });
+            return skills.length ? skills : [chunk];
+        });
+        return Array.from(new Set(candidates));
     }
 
     private static extractAcronyms(text: string): string[] {

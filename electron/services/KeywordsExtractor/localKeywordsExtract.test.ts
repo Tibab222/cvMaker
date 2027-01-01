@@ -124,6 +124,42 @@ describe('extractKeywords', () => {
         }
     });
 
+    it('keeps a skill that stands next to a common word', () => {
+        const keywords = extract('Write React and Docker code.');
+
+        expect(keywords).toHaveLength(2);
+        expect(keywords).toContain('React');
+        expect(keywords).toContain('Docker');
+    });
+
+    it('keeps whole technology names without collecting fragments of rejected phrases', () => {
+        const keywords = extract('Build Node.js and CI/CD tools. Extensive experience. Build React-based solutions.');
+
+        expect(keywords.sort()).toEqual(['CI/CD', 'Node.js']);
+    });
+
+    it('keeps the case of recovered skills and ignores lowercase single letters', () => {
+        expect(extract('Build C and R code.').sort()).toEqual(['C', 'R']);
+        expect(extract('Build c and r code.')).toEqual([]);
+        expect(extract('Use docker and redis tools.').sort()).toEqual(['docker', 'redis']);
+        expect(extract('write react and docker code.').sort()).toEqual(['docker', 'react']);
+    });
+
+    it('keeps non-technical compounds and does not promote ordinary verbs to skills', () => {
+        expect(extract('Write access.')).toContain('Write access');
+        expect(extract('Help teams go. Teams react. Teams rest.')).toEqual([]);
+        expect(extract('Use react.')).toEqual(['react']);
+        expect(extract('Go experience. React skills.').sort()).toEqual(['Go', 'React']);
+    });
+
+    it('keeps skills next to accented French common words', () => {
+        expect(extract('Expérience Docker et compétences React.', Language.FRENCH).sort()).toEqual(['Docker', 'React']);
+    });
+
+    it('still prefers useful compounds to their individual words', () => {
+        expect(extract('Use React Native and REST APIs.').sort()).toEqual(['REST APIs', 'React Native']);
+    });
+
     // The bugs below are open. Each test states the right result, so it starts
     // passing, and tells us, on the day the bug is fixed.
     describe('known bugs', () => {
@@ -172,13 +208,6 @@ describe('extractKeywords', () => {
             expect(keywords).toContain('React');
             expect(keywords).toContain('Docker');
             expect(keywords.some((keyword) => keyword.includes('React.'))).toBe(false);
-        });
-
-        it.fails('keeps a skill that stands next to a common word', () => {
-            const keywords = extract('Write React and Docker code.');
-
-            expect(keywords).toContain('React');
-            expect(keywords).toContain('Docker');
         });
     });
 });
