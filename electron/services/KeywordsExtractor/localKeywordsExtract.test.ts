@@ -149,6 +149,17 @@ describe('extractKeywords', () => {
             }
         });
 
+        it('leaves abbreviations made of single letters out', () => {
+            const keywords = extract('Cloud providers (e.g. AWS), based in the U.S. We use Node.js, i.e. JavaScript.');
+
+            expect(keywords).toContain('AWS');
+            expect(keywords).toContain('Node.js');
+            for (const abbreviation of ['e.g', 'i.e', 'U.S', 'e.g.', 'i.e.', 'U.S.']) {
+                expect(keywords).not.toContain(abbreviation);
+            }
+            expect(keywords.every((keyword) => keyword.length > 1)).toBe(true);
+        });
+
         it('still splits two sentences that have no space between them', () => {
             const keywords = extract('You will build pages with React.You will deploy them with Docker.');
 
