@@ -6,6 +6,9 @@ import renderer from 'vite-plugin-electron-renderer';
 
 // https://vite.dev/config/
 export default defineConfig({
+  // The browser extension is a separate npm project: only the app is pre-bundled, so a fresh
+  // clone without its dependencies does not fail the dependency scan.
+  optimizeDeps: { entries: ['index.html'] },
   plugins: [
     react(), 
     tailwindcss(),

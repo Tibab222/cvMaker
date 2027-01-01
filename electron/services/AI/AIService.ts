@@ -144,7 +144,7 @@ export class AIService {
                         provider: 'gemini',
                         apiKey: geminiConfig.apiKey,
                     };
-                    console.log(`[AIService] Using Gemini with API Key: ${geminiConfig.apiKey}`);
+                    console.log('[AIService] Using Gemini with the configured API key');
                 }
                 break; }
             case 'claude':
