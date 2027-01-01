@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { ApplicationEventType, JobApplicationStatus } from "../../../shared/jobApplications.type";
 import { DISCOVERED_JOB_ORIGINS, DiscoveredJobStatus, JobSourceKind } from "../../../shared/discovery.types";
 import { CONTACT_APPLICATION_ROLES, CONTACT_INTERACTION_KINDS } from "../../../shared/contacts.types";
+import { questionKey } from "../answers/questionKey";
 import { addColumnIfMissing, Migration, runMigrations } from "../db/migrations";
 
 const statusList = (statuses: string[]) => statuses.map((status) => `'${status}'`).join(", ");
@@ -435,6 +436,23 @@ export const MIGRATIONS: Migration[] = [
                 CREATE INDEX idx_contact_interactions_application ON contact_interactions(application_id);
                 CREATE INDEX idx_contact_applications_application ON contact_applications(application_id);
             `);
+        },
+    },
+    {
+        version: 13,
+        name: "distinguish C++, C# and C in saved form answers",
+        up: (db) => {
+            // Old keys cannot contain + or #. Use the original question to
+            // recover the suffix, leaving the answer and its metadata intact.
+            const rows = db.prepare(`
+                SELECT id, question, question_key FROM form_answers
+                WHERE question LIKE '%+%' OR question LIKE '%#%'
+            `).all() as { id: string; question: string; question_key: string }[];
+            const update = db.prepare("UPDATE form_answers SET question_key = ? WHERE id = ?");
+            for (const row of rows) {
+                const key = questionKey(row.question);
+                if (key !== row.question_key) update.run(key, row.id);
+            }
         },
     },
 ];
