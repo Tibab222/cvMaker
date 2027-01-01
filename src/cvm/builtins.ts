@@ -7,7 +7,7 @@ import { parseCvm, type CvmTemplate } from "@shared/cvm/format";
 const files = import.meta.glob("../templates/*.cvm", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
 /** Order of the built-ins in the picker; unknown ids come after, alphabetically. */
-const ORDER = ["classic", "ats-classic", "modern-sidebar", "modern-accent", "elegant"];
+const ORDER = ["classic", "ats-classic", "compact", "modern-sidebar", "modern-accent", "elegant"];
 
 export const DEFAULT_TEMPLATE_ID = "classic";
 

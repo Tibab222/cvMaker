@@ -1,0 +1,126 @@
+<cvm version="1">
+<meta>
+{
+  "id": "compact",
+  "name": "Compact",
+  "description": "Single column with tight spacing, for long careers on one page. Skills in one paragraph, dates on the right, plain text that applicant tracking systems can read. No photo.",
+  "author": "cvMaker",
+  "version": "1.0.0",
+  "page": { "size": "A4", "margin": "10mm 13mm" },
+  "vars": { "ink": "#111827", "muted": "#4b5563", "accent": "#1f3a5f", "rule": "#9ca3af" }
+}
+</meta>
+
+<template>
+<header>
+  <h1>{{profile.firstName}} {{profile.lastName}}</h1>
+  {{#if header.title}}<p class="headline">{{header.title}}</p>{{/if}}
+  {{#if (or profile.location contacts)}}
+  <p class="contacts">{{profile.location}}{{#if (and profile.location contacts)}} | {{/if}}{{#each contacts}}{{#unless @first}} | {{/unless}}<a href="{{url}}">{{label}}</a>{{/each}}</p>
+  {{/if}}
+</header>
+
+{{#if summary}}
+<section>
+  <h2>{{edit "section:summary" "title" (t "summary")}}</h2>
+  {{editSummary style="paragraph"}}
+</section>
+{{/if}}
+
+{{#if skills}}
+<section>
+  <h2>{{edit "section:skills" "title" (t "skills")}}</h2>
+  <p>{{#each (groupBy skills "category" fallback="")}}{{#unless @first}}; {{/unless}}{{#if key}}<b>{{key}}:</b> {{/if}}{{join items ", " "name"}}{{/each}}</p>
+</section>
+{{/if}}
+
+{{#if experiences}}
+<section>
+  <h2>{{edit "experience:section" "title" (t "experience")}}</h2>
+  {{#each experiences}}
+  <article>
+    <div class="line">
+      <h3>{{edit this "jobTitle"}}<span class="detail">, {{edit this "company"}}{{#if location}}, {{location}}{{/if}}</span></h3>
+      <span class="when">{{period startDate endDate "MMM yyyy"}}</span>
+    </div>
+    {{#if description}}{{edit this "description" display="bullets"}}{{/if}}
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#if projects}}
+<section>
+  <h2>{{edit "project:section" "title" (t "projects")}}</h2>
+  {{#each projects}}
+  <article>
+    <div class="line">
+      <h3>{{edit this "title"}}<span class="detail">{{#if subtitle}}, {{edit this "subtitle"}}{{/if}}{{#if link}} | <a href="{{href link}}">{{shortUrl link}}</a>{{/if}}</span></h3>
+      {{#if startDate}}<span class="when">{{period startDate endDate "MMM yyyy"}}</span>{{/if}}
+    </div>
+    <ul class="cv-bullets">
+      {{#each bullets}}<li>{{edit this "text"}}</li>{{/each}}
+    </ul>
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#if education}}
+<section class="education">
+  <h2>{{edit "education:section" "title" (t "education")}}</h2>
+  {{#each education}}
+  <article>
+    <div class="line">
+      <h3>{{edit this "degree"}}<span class="detail">{{#if institution}}, {{edit this "institution"}}{{/if}}{{#if location}}, {{location}}{{/if}}</span></h3>
+      <span class="when">{{#if (eq kind "certification")}}{{#if (eq endDate "Present")}}{{t "inProgress"}}{{else}}{{year (default endDate startDate)}}{{/if}}{{else}}{{period startDate endDate "yyyy"}}{{/if}}{{#if (future endDate)}} ({{t "expected"}}){{/if}}</span>
+    </div>
+    {{#if description}}{{edit this "description" display="lines"}}{{/if}}
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+</template>
+
+<style>
+:scope {
+  font-family: "Public Sans Variable", Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+h1 { font-size: 21px; font-weight: 700; line-height: 1.15; color: var(--accent); }
+.headline { font-size: 12px; font-weight: 600; }
+.contacts { margin-top: 1px; color: var(--muted); }
+a { color: inherit; }
+.contacts a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+section { margin-top: 7px; }
+h2 {
+  margin-bottom: 3px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  break-after: avoid;
+}
+
+article { break-inside: avoid; }
+article + article { margin-top: 4px; }
+.education article + article { margin-top: 1px; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; }
+h3 { min-width: 0; font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+.detail { font-weight: 400; }
+.when { flex-shrink: 0; color: var(--muted); white-space: nowrap; }
+b { font-weight: 700; }
+
+.cv-bullets { padding-left: 13px; list-style: disc outside; }
+.cv-bullets li { padding-left: 1px; }
+.cv-bullets li::marker { font-size: 8px; }
+.cv-summary { text-align: left; }
+</style>
+</cvm>
