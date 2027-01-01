@@ -25,16 +25,18 @@ export class LocalkeywordsExtractor {
     public static setStopWords(language: Language) {
         this.language = language;
         if (language === Language.FRENCH) {
+            // Match the accent-free text produced by normalizeText.
+            const normalizeStopWord = (word: string) => word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
             this.STOP_WORDS = new Set([
                 ...FR_STOP_WORDS.fillers,
                 ...FR_STOP_WORDS.jobContext,
                 ...FR_STOP_WORDS.structural,
                 ...FR_STOP_WORDS.verbs
-            ].map(word => word.trim().toLowerCase()));
+            ].map(normalizeStopWord));
             this.BOUNDARY_WORDS = new Set([
                 ...FR_STOP_WORDS.fillers,
                 ...FR_STOP_WORDS.structural
-            ].map(word => word.trim().toLowerCase()));
+            ].map(normalizeStopWord));
         }
         else if (language === Language.ENGLISH) {
             this.STOP_WORDS = new Set([

@@ -71,6 +71,12 @@ describe('extractKeywords', () => {
         expect(keywords).not.toContain('avec');
     });
 
+    it('leaves accented French common words out', () => {
+        const keywords = extract('Vous même connaître React', Language.FRENCH);
+
+        expect(keywords).toEqual(['React']);
+    });
+
     it('ignores the company introduction and the benefits block around the requirements', () => {
         const posting = [
             'Acme is a company that builds interactive maps for cities all over the world.',
@@ -143,12 +149,6 @@ describe('extractKeywords', () => {
 
             expect(keywords).toContain('React');
             expect(keywords).toContain('Docker');
-        });
-
-        it.fails('leaves accented French common words out', () => {
-            const keywords = extract('Vous même connaître React', Language.FRENCH);
-
-            expect(keywords).toEqual(['React']);
         });
     });
 });
