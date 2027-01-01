@@ -20,6 +20,7 @@ const contact = (name: string, overrides: Partial<ContactSummary> = {}): Contact
     created_at: "2026-01-01T09:00:00.000Z",
     updated_at: "2026-01-01T09:00:00.000Z",
     last_contact_at: null,
+    last_note: null,
     follow_up_at: null,
     ...overrides,
 });

@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useUiStore } from "@/store/ui";
 import { contactTags, isFollowUpDue, selectContacts } from "@shared/contacts";
 import type { ContactSort } from "@shared/contacts.types";
 import EmptyState from "../general/EmptyState";
 import PageHeader from "../general/PageHeader";
 import AddContactDialog from "./AddContactDialog";
-import ContactDetailSheet from "./ContactDetailSheet";
+import ContactSheet from "./ContactSheet";
 import ContactsTable from "./ContactsTable";
 import { useContacts } from "./useContacts";
 
@@ -23,7 +24,8 @@ const SORTS: { value: ContactSort; label: string }[] = [
 ];
 
 export default function Contacts() {
-  const { contacts, addContact } = useContacts();
+  const { contacts, addContact, refresh } = useContacts();
+  const showApplication = useUiStore((state) => state.showApplication);
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState(ALL_TAGS);
   const [sort, setSort] = useState<ContactSort>("name");
@@ -102,8 +104,8 @@ export default function Contacts() {
         )}
       </div>
 
-      <AddContactDialog open={adding} onOpenChange={setAdding} onAdd={addContact} />
-      <ContactDetailSheet contact={contacts?.find((contact) => contact.id === openId) ?? null} onClose={() => setOpenId(null)} />
+      <AddContactDialog open={adding} onOpenChange={setAdding} onSave={addContact} />
+      <ContactSheet contactId={openId} onClose={() => setOpenId(null)} onChanged={refresh} onOpenApplication={showApplication} />
     </div>
   );
 }

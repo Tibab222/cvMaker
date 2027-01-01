@@ -154,6 +154,19 @@ describe('interactions and follow-ups', () => {
   });
 });
 
+describe('last note', () => {
+  it('is the note of the latest interaction that has one', () => {
+    const contact = contacts.create({ name: 'Marie Curie' }, NOW);
+    expect(contact.last_note).toBeNull();
+
+    contacts.logInteraction(contact.id, { kind: 'meeting', happened_at: '2026-05-01T09:00:00.000Z', note: 'I owe her a coffee' });
+    contacts.logInteraction(contact.id, { kind: 'message', happened_at: '2026-03-01T09:00:00.000Z', note: 'Older' });
+    contacts.logInteraction(contact.id, { kind: 'call', happened_at: '2026-05-20T09:00:00.000Z' });
+
+    expect(contacts.list()[0]).toMatchObject({ last_note: 'I owe her a coffee', last_contact_at: '2026-05-20T09:00:00.000Z' });
+  });
+});
+
 describe('list', () => {
   beforeEach(() => {
     contacts.create({ name: 'bob Martin', company: 'Globex', tags: ['mentor'] }, NOW);

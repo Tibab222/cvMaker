@@ -8,7 +8,15 @@ const create = vi.fn();
 
 vi.mock("@/api", () => ({
   api: {
-    contacts: { list: () => list(), create: (input: ContactInput) => create(input) },
+    contacts: {
+      list: () => list(),
+      create: (input: ContactInput) => create(input),
+      get: async (id: string) => ({
+        ok: true,
+        value: { ...(await list()).find((contact: ContactSummary) => contact.id === id), interactions: [], applications: [] },
+      }),
+      suggestedApplications: async () => [],
+    },
     getApplications: async () => [],
   },
 }));
@@ -29,6 +37,7 @@ const contact = (name: string, overrides: Partial<ContactSummary> = {}): Contact
   created_at: "2026-01-01T09:00:00.000Z",
   updated_at: "2026-01-01T09:00:00.000Z",
   last_contact_at: null,
+  last_note: null,
   follow_up_at: null,
   ...overrides,
 });
@@ -75,7 +84,7 @@ describe("Contacts", () => {
     await waitFor(() => expect(screen.queryByText("Omar Beckett")).toBeNull());
     fireEvent.click(screen.getByText("Élodie Roy"));
 
-    expect(within(await screen.findByRole("dialog")).getByText("Loves climbing")).toBeTruthy();
+    expect(await within(await screen.findByRole("dialog")).findByDisplayValue("Loves climbing")).toBeTruthy();
   });
 
   it("counts and highlights the follow-ups that are due", async () => {

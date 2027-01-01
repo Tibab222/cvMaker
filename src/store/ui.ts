@@ -26,6 +26,9 @@ type UiState = {
   setSelectedTab: (tab: Tabs) => void
   activeCvSessionId: string | null;
   loadCvSession: (id: string) => void;
+  /** An application to open in the dashboard, asked for from another page. */
+  applicationToOpen: string | null;
+  showApplication: (id: string) => void;
   // extension management
   incomingJob: JobOfferPayload & { id: string } | null;
   setIncomingJob: (job: JobOfferPayload & { id: string } | null) => void;
@@ -44,6 +47,8 @@ export const useUiStore = create<UiState>((set) => ({
   loadCvSession: (id: string) => {
     set({ activeCvSessionId: id || null })
   },
+  applicationToOpen: null,
+  showApplication: (id) => set({ selectedTab: Tabs.DASHBOARD, applicationToOpen: id }),
   incomingJob: null,
   setIncomingJob: (job) => set({ incomingJob: job }),
 }))

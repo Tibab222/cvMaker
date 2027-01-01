@@ -30,7 +30,7 @@ function reminderCopy(reminder: Reminder) {
     case "contact_follow_up":
       return {
         title: `Reach out to ${reminder.contact_name}`,
-        detail: [reminder.detail, reminder.company_name].filter(Boolean).join(" · "),
+        detail: reminder.last_note ?? [reminder.detail, reminder.company_name].filter(Boolean).join(" · "),
         meta: reminder.days === 0 ? "Due today" : `${reminder.days} ${reminder.days === 1 ? "day" : "days"} overdue`,
       };
     case "interview": {
