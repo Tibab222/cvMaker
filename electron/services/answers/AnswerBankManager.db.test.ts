@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runMigrations } from '../db/migrations';
+import { InterviewQuestionsManager } from '../interviewQuestions/InterviewQuestionsManager';
 import { MIGRATIONS } from '../jobApplications/jobApplicationDb';
 import { AnswerBankManager, pickOption, questionKey, specifics } from './AnswerBankManager';
 
@@ -9,9 +10,9 @@ const NOW = new Date('2026-06-01T12:00:00.000Z');
 let db: Database.Database;
 let bank: AnswerBankManager;
 
-function openDb() {
+function openDb(migrations = MIGRATIONS) {
   const database = new Database(':memory:');
-  runMigrations(database, MIGRATIONS, 'test');
+  runMigrations(database, migrations, 'test');
   database.pragma('foreign_keys = ON');
   return database;
 }
@@ -27,6 +28,24 @@ beforeEach(() => {
 afterEach(() => db.close());
 
 describe('questionKey', () => {
+  it('keeps language suffixes but ignores ordinary punctuation and required markers', () => {
+    expect(questionKey('C++/C# (required) *')).toBe('c++ c#');
+    expect(questionKey('c++17, C# 12?')).toBe('c++ 17 c# 12');
+    expect(questionKey('5+ years in Canada?')).toBe('5 years in canada');
+    expect(questionKey('Ticket #42')).toBe('ticket 42');
+    expect(questionKey('++ #!?')).toBe('');
+    expect(pickOption('C#', ['C', 'C++', 'C#'])).toBe('C#');
+  });
+
+  it('lets interview questions differ by language but still catches duplicates', () => {
+    const library = new InterviewQuestionsManager({ getDb: () => db, isReady: () => true });
+    const add = (language: string) =>
+      library.add({ question: `Experience with ${language}?`, answer: '', applicationIds: [] });
+    for (const language of ['C', 'C++', 'C#']) add(language);
+    expect(library.list()).toHaveLength(3);
+    expect(() => add('c++')).toThrow(/already in your library/);
+  });
+
   it('ignores case, accents, punctuation and "(required)" markers', () => {
     expect(questionKey('Are you legally eligible to work in Canada? (required) *')).toBe(
       'are you legally eligible to work in canada',
@@ -85,6 +104,26 @@ describe('pickOption', () => {
     expect(pickOption('Yes', ['Yes, permanently', 'Yes, with a permit', 'No'])).toBeNull();
     expect(pickOption('No', ['No, not now', 'No, never', 'Yes'])).toBeNull();
     expect(pickOption('Maybe', ['Yes', 'No'])).toBeNull();
+  });
+});
+
+describe('migration 13', () => {
+  it.each(['C++', 'C#'])('keeps the saved %s answer and frees the old C key', async (language) => {
+    db.close();
+    db = openDb(MIGRATIONS.slice(0, 12));
+    const question = `Experience with ${language}?`;
+    db.prepare(`INSERT INTO form_answers (id, question, question_key, answer, uses, embedding)
+                VALUES ('saved', ?, 'experience with c', 'six years', 3, X'01020304')`).run(question);
+    const saved = db.prepare('SELECT * FROM form_answers').get() as object;
+
+    runMigrations(db, MIGRATIONS, 'test');
+    expect(db.prepare('SELECT * FROM form_answers').get()).toEqual({
+      ...saved,
+      question_key: `experience with ${language.toLowerCase()}`,
+    });
+    bank.add({ question: 'Experience with C?', answer: 'two years' });
+    const found = await bank.match([{ ref: 'original', question, kind: 'text' }]);
+    expect(found).toMatchObject([{ answerId: 'saved', answer: 'six years', score: 1 }]);
   });
 });
 
@@ -239,7 +278,7 @@ describe('match', () => {
     expect(matches).toMatchObject([{ ref: 'same', answer: 'Yes', score: 1 }]);
   });
 
-  it.fails('treats C++, C# and C as different programming languages', async () => {
+  it('treats C++, C# and C as different programming languages', async () => {
     bank.capture([
       { question: 'How many years of experience with C++?', answer: '6', kind: 'text' },
       { question: 'How many years of experience with C#?', answer: '2', kind: 'text' },
@@ -257,6 +296,18 @@ describe('match', () => {
       ['cs', '2'],
       ['c', '1'],
     ]);
+  });
+
+  it('never suggests C++ for C# or C, even when embeddings are identical', async () => {
+    bank.add({ question: 'How many years of experience with C++?', answer: '6' });
+    const withModel = makeBank(async () => new Float32Array([1, 0]));
+    for (const matcher of [bank, withModel]) {
+      expect(await matcher.match([
+        { ref: 'cs', question: 'How many years of experience with C#?', kind: 'text' },
+        { ref: 'c', question: 'How many years of experience with C?', kind: 'text' },
+        { ref: 'lower', question: 'How many years of experience with c#?', kind: 'text' },
+      ])).toEqual([]);
+    }
   });
 
   it.fails('does not match different lowercase language names without the model', async () => {
