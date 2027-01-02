@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { IAIManager } from "../contract-interfaces/IAIManager.contract";
+import { parseAIJsonString } from "../parseAIJsonResponse";
 
 export class GeminiManager implements IAIManager {
     readonly providerName: string = 'gemini';
@@ -36,9 +37,7 @@ export class GeminiManager implements IAIManager {
     }
 
     parseGeminiJson<T = unknown>(rawText: string): T {
-        let cleaned = rawText.trim();
-        cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-        return JSON.parse(cleaned) as T;
+        return parseAIJsonString<T>(rawText);
     }
 
     async promptStream(promptText: string, onChunk: (chunk: string) => void): Promise<void> {

@@ -5,6 +5,7 @@ import { aiService } from "../ipcHandlers";
 import { ENGLISH_PROMPTS } from "../prompts/en";
 import { FRENCH_PROMPTS } from "../prompts/fr";
 import { ProfileService } from "../services/ProfileService";
+import { parseAIJsonResponse } from "../services/AI/parseAIJsonResponse";
 import { findRelatedExperience, formatProjectPeriod } from "../../shared/projectDates";
 
 const firstParagraph = (companyName: string, roleName: string, lang: Language = Language.ENGLISH) => {
@@ -35,19 +36,6 @@ function buildBlockParagraph(content: string, position: number): CoverLetterBloc
         content: content,
         isEditable: true
     }
-}
-
-function parseAIJsonResponse<T>(rawResponse: string): T {
-    if (typeof rawResponse === 'object' && rawResponse !== null) {
-        return rawResponse as T;
-    }
-
-    if (typeof rawResponse === 'string') {
-        const cleanedJson = rawResponse.replace(/```json\n?|\n?```/g, '').trim();
-        return JSON.parse(cleanedJson) as T;
-    }
-
-    throw new Error(`Unexpected response type from AI service: ${typeof rawResponse}`);
 }
 
 export async function generateCoverLetter(event: IpcMainInvokeEvent, options: GenerateCoverLetterDTO) {

@@ -161,7 +161,7 @@ describe('rewriteResume', () => {
         expect(updates.map(update => update.status)).not.toContain(Status.Success);
     });
 
-    it.fails('accepts a short introduction before the JSON', async () => {
+    it('accepts a short introduction before the JSON', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         answers('Here is the result: ' + JSON.stringify(clock), tours, exhibit, summary);
 
@@ -169,6 +169,30 @@ describe('rewriteResume', () => {
 
         expect(result.success).toBe(true);
         expect(save.mock.calls[0][0].customTexts?.['experience:e1:description']).toBe('- Cut gears\n- Fitted hands');
+    });
+
+    it('rejects malformed outer JSON with a trailing comma instead of returning an inner array', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        answers(clock, tours, exhibit, '{"summary_bullets": ["a", "b"],}');
+
+        const { result, updates } = await run();
+
+        expect(result.success).not.toBe(true);
+        expect(result.error).toBeTruthy();
+        expect(updates.at(-1)?.status).toBe(Status.Error);
+        expect(save).not.toHaveBeenCalled();
+    });
+
+    it('rejects unclosed outer JSON instead of returning an inner array', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        answers(clock, tours, exhibit, '{"summary_bullets": ["a", "b"]');
+
+        const { result, updates } = await run();
+
+        expect(result.success).not.toBe(true);
+        expect(result.error).toBeTruthy();
+        expect(updates.at(-1)?.status).toBe(Status.Error);
+        expect(save).not.toHaveBeenCalled();
     });
 
     it.fails('keeps the previous text when rewritten_bullets is missing and saves the other items', async () => {
