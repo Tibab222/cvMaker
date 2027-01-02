@@ -39,11 +39,12 @@ function tryExtractStructuredJson<T>(text: string): { ok: true; value: T } | { o
         const ch = text[i];
         if (ch !== '{' && ch !== '[') continue;
         const end = findBalancedJsonEnd(text, i);
-        if (end === -1) continue;
+        if (end === -1) return { ok: false };
         try {
             return { ok: true, value: JSON.parse(text.slice(i, end + 1)) as T };
         } catch {
-            // Keep scanning in case introductory prose contained braces/brackets before the JSON payload.
+            // Skip the entire balanced block so malformed outer JSON cannot fall through to an inner slice.
+            i = end;
         }
     }
     return { ok: false };
