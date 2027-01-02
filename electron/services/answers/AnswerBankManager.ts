@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type Database from "better-sqlite3";
+import { TECH_WHITELIST } from "../KeywordsExtractor/stopWords.const";
 import {
     MAX_ANSWER_LENGTH,
     MAX_QUESTION_LENGTH,
