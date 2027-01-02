@@ -171,8 +171,8 @@ describe('rewriteResume', () => {
         expect(save.mock.calls[0][0].customTexts?.['experience:e1:description']).toBe('- Cut gears\n- Fitted hands');
     });
 
-    it.fails('keeps the previous text when rewritten_bullets is missing and saves the other items', async () => {
-        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    it('keeps the previous text when rewritten_bullets is missing and saves the other items', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         answers(clock, {}, exhibit, summary);
 
         await run();
@@ -186,6 +186,38 @@ describe('rewriteResume', () => {
                 'section:skills:title': 'Toolbox',
             },
         }), JobApplicationStatus.REVIEW);
+    });
+
+    it('keeps the bullets of a project whose answer has no list', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        answers(clock, tours, { bullets: 'none' }, summary);
+
+        const { result } = await run();
+
+        expect(result.success).toBe(true);
+        expect(save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+            customTexts: {
+                'experience:e1:description': '- Cut gears\n- Fitted hands',
+                'experience:e2:description': '- Guided visitors',
+                'section:skills:title': 'Toolbox',
+            },
+        }), JobApplicationStatus.REVIEW);
+    });
+
+    it('reaches the total when items are skipped, and sends no text for them', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        answers(clock, 'null', {}, summary);
+
+        const { updates } = await run();
+
+        const items = updates.filter(update => update.progress);
+        expect(items.map(item => item.progress)).toEqual([
+            { completed: 1, total: 3 }, { completed: 2, total: 3 }, { completed: 3, total: 3 },
+        ]);
+        expect(items.map(item => item.data)).toEqual([
+            { experience_id: 'e1', rewritten_description: '- Cut gears\n- Fitted hands' }, undefined, undefined,
+        ]);
+        expect(updates.at(-1)?.status).toBe(Status.Success);
     });
 
     it('preserves an unselected bullet even if the model includes it in the project reply', async () => {

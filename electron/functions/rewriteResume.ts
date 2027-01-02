@@ -70,6 +70,16 @@ export async function rewriteResume({ event, options }: RewriteResumeProps): Pro
   const totalItems = experiences.length + projects.length;
   let completedItems = 0;
 
+  // An incomplete answer costs only its own item: the previous text stays.
+  const skipItem = (item: string) => {
+    console.warn(`[Rewrite] Incomplete answer for ${item}, its text is kept`);
+    event.sender.send('analysis-status', {
+      status: AIAnalysisStatus.Rewriting,
+      message: `Incomplete answer, one item keeps its text (${completedItems}/${totalItems})...`,
+      progress: { completed: completedItems, total: totalItems },
+    });
+  };
+
   try {
     event.sender.send('analysis-status', { 
       status: AIAnalysisStatus.Rewriting, 
@@ -89,9 +99,14 @@ export async function rewriteResume({ event, options }: RewriteResumeProps): Pro
         console.error(`[Rewrite] Error on experience ${exp.experience_id}:`, err);
       });
 
-      const parsed = parseAIJsonResponse<{ rewritten_bullets: string[] }>(rawResponse);
+      const parsed = parseAIJsonResponse<{ rewritten_bullets?: string[] } | null>(rawResponse);
 
       completedItems++;
+
+      if (!Array.isArray(parsed?.rewritten_bullets)) {
+        skipItem(`experience ${exp.experience_id}`);
+        continue;
+      }
 
       const newDescription = parsed.rewritten_bullets.map(b => `- ${b}`).join('\n');
 
@@ -125,11 +140,17 @@ export async function rewriteResume({ event, options }: RewriteResumeProps): Pro
         console.error(`[Rewrite] Error on project ${proj.project_id}:`, err);
       });
 
-      const parsed = parseAIJsonResponse<{ bullets: { bullet_id: string; rewritten_text: string }[] }>(rawResponse);
-      const selectedBulletIds = new Set(proj.bullets.map(b => b.bullet_id));
-      const allowedBullets = parsed.bullets.filter(b => selectedBulletIds.has(b.bullet_id));
+      const parsed = parseAIJsonResponse<{ bullets?: { bullet_id: string; rewritten_text: string }[] } | null>(rawResponse);
 
       completedItems++;
+
+      if (!Array.isArray(parsed?.bullets)) {
+        skipItem(`project ${proj.project_id}`);
+        continue;
+      }
+
+      const selectedBulletIds = new Set(proj.bullets.map(b => b.bullet_id));
+      const allowedBullets = parsed.bullets.filter(b => selectedBulletIds.has(b.bullet_id));
 
       event.sender.send('analysis-status', {
         status: AIAnalysisStatus.Rewrite_Project_Item,
