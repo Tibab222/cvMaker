@@ -12,6 +12,9 @@ import {
     type SavedAnswerDto,
 } from "../../../shared/answers.types";
 import { TECH_WHITELIST } from "../KeywordsExtractor/stopWords.const";
+import { questionKey } from "./questionKey";
+
+export { questionKey };
 
 /**
  * Answer bank: questions of application forms and the answers the user gave, offered again when another form asks
@@ -63,16 +66,6 @@ const fromBlob = (blob: unknown): Float32Array | null => {
 
 const clean = (text: unknown, max: number) => (typeof text === "string" ? text.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
-/** "Are you legally eligible to work in Canada? *" -> "are you legally eligible to work in canada" */
-export function questionKey(question: string): string {
-    return question
-        .normalize("NFD").replace(/[̀-ͯ]/g, "")
-        .toLowerCase()
-        .replace(/\((required|optional|obligatoire|facultatif)\)/g, " ")
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim();
-}
-
 const SMALL_WORDS = new Set([
     "a", "an", "the", "of", "to", "in", "on", "for", "and", "or", "is", "are", "do", "does", "you", "your", "with", "be", "at", "by",
     "le", "la", "les", "de", "des", "du", "un", "une", "et", "ou", "en", "a", "au", "aux", "vous", "votre", "vos", "est", "etes", "pour",
@@ -86,10 +79,13 @@ const AMBIGUOUS_TECH = new Set(["c", "r", "go", "rest"]);
 /**
  * Names and numbers a question depends on: "work in Canada" is not "work in the US", "Python" is not "Java",
  * "5 years" is not "3 years". Capitalized words past the first one (unless the whole question is in Title Case),
- * known technologies whatever their case, and numbers.
+ * language names such as C++ and C# whatever their case, known technologies whatever their case, and numbers.
  */
 export function specifics(question: string): string {
-    const words = question.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+    const words = question.match(/[cC](?:\+\+|#)|[\p{L}\p{N}]+/gu) ?? [];
+    // A close paraphrase or even an identical vector cannot override a
+    // different language, regardless of capitalization or word position.
+    const languages = words.filter((word) => word.endsWith("++") || word.endsWith("#"));
     const rest = words.slice(1).filter((word) => word !== "I");
     const capitalized = rest.filter((word) => /^\p{Lu}/u.test(word));
     const titleCase = rest.length > 2 && capitalized.length / rest.length > 0.5;
@@ -103,7 +99,7 @@ export function specifics(question: string): string {
     const numbers = words.filter((word) => /\d/.test(word));
     // "Do you require sponsorship?" is not "Don't you require sponsorship?"
     const negation = /\b(not|never|none|pas|jamais|aucun|aucune)\b|n['’]t\b/i.test(question) ? ["(not)"] : [];
-    return [...new Set([...named, ...technologies, ...numbers, ...negation].map((word) => word.toLowerCase()))].sort().join(" ");
+    return [...new Set([...named, ...languages, ...technologies, ...numbers, ...negation].map((word) => word.toLowerCase()))].sort().join(" ");
 }
 
 function wordOverlap(a: string, b: string): number {

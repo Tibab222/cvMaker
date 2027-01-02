@@ -34,6 +34,9 @@ export interface JobScore {
 /** "Node.js", "nodejs" and "NODE JS" are the same skill. */
 export const normalizeTerm = (value: string) => value.toLowerCase().replace(/[^a-z0-9+#]/g, "");
 
+/** "React", "React.js" and "ReactJS" name the same skill. "js" alone stays as it is. */
+const skillKey = (value: string) => normalizeTerm(value).replace(/(.)js$/, "$1");
+
 /** Seniority and contract words say nothing about the job itself. */
 const TITLE_NOISE = new Set([
     "senior", "junior", "lead", "staff", "principal", "sr", "jr", "intern", "internship", "stage", "stagiaire", "alternance",
@@ -121,7 +124,9 @@ export async function scoreJob(job: { title: string; description: string }, sign
 
     // 1. keywords the offer asks for, and whether the profile has them
     const jobKeywords = deps.extractKeywords(jobText).slice(0, 20);
-    const inProfile = (keyword: string) => signals.terms.has(normalizeTerm(keyword)) || containsTerm(signals.text, keyword);
+    // The short name is only looked for among the skills: "next", for Next.js, is a word of any resume.
+    const skillKeys = new Set([...signals.terms.keys()].map(skillKey));
+    const inProfile = (keyword: string) => skillKeys.has(skillKey(keyword)) || containsTerm(signals.text, keyword);
     const covered = jobKeywords.filter(inProfile);
     const coverage = jobKeywords.length > 0 ? covered.length / jobKeywords.length : 0;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesFilters, type FilterableJob } from "./scoring";
+import { buildProfileSignals, matchesFilters, scoreJob, type FilterableJob } from "./scoring";
 import type { DiscoveryFilters } from "../../../shared/discovery.types";
 
 const NOW = new Date("2026-12-01T12:00:00Z").getTime();
@@ -59,5 +59,49 @@ describe("matchesFilters", () => {
     expect(matchesFilters(job({ postedAt: old }), f, NOW)).toBe(false);
     // maxAgeDays 0 = no limit
     expect(matchesFilters(job({ postedAt: old }), filters({}), NOW)).toBe(true);
+  });
+});
+
+const profile = (skills: string[], description = "") =>
+  buildProfileSignals({
+    skills: skills.map((name) => ({ name })),
+    projects: [],
+    experience: description ? [{ jobTitle: "Developer", description, startDate: "2024-01-01" }] : [],
+  } as unknown as Parameters<typeof buildProfileSignals>[0]);
+
+describe("scoreJob", () => {
+  const score = (asked: string, signals: ReturnType<typeof profile>) =>
+    scoreJob({ title: "Developer", description: `We use ${asked}.` }, signals, { extractKeywords: () => [asked] });
+
+  it.each([
+    ["React", "React.js"],
+    ["React", "ReactJS"],
+    ["React.js", "React"],
+    ["React.js", "ReactJS"],
+    ["ReactJS", "React"],
+    ["ReactJS", "React.js"],
+    ["Vue", "Vue.js"],
+    ["Node", "Node.js"],
+  ])("takes %s in the profile and %s in the offer for the same skill", async (skill, asked) => {
+    const { matched, missing, score: points } = await score(asked, profile([skill]));
+    expect(missing).toEqual([]);
+    expect(matched).toHaveLength(1);
+    expect(points).toBeGreaterThan((await score(asked, profile(["Cobol"]))).score);
+  });
+
+  it("does not take a word of the profile's text for a skill", async () => {
+    const signals = profile(["React"], "Planned the next release with the team, one node at a time.");
+    expect((await score("Next.js", signals)).missing).toEqual(["Next.js"]);
+    expect((await score("Node.js", signals)).missing).toEqual(["Node.js"]);
+  });
+
+  it.each([
+    ["Java", "JavaScript"],
+    ["JavaScript", "Java"],
+    ["Java", "js"],
+    ["React", "js"],
+    ["js", "React"],
+  ])("keeps %s in the profile and %s in the offer apart", async (skill, asked) => {
+    expect((await score(asked, profile([skill]))).missing).toEqual([asked]);
   });
 });
