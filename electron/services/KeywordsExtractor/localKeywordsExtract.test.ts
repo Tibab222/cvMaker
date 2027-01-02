@@ -160,19 +160,37 @@ describe('extractKeywords', () => {
         expect(extract('Use React Native and REST APIs.').sort()).toEqual(['REST APIs', 'React Native']);
     });
 
+    it('keeps the requirements after a leading "About the company"', () => {
+        const keywords = extract(
+            'Senior Developer\nAbout the company\nAcme builds maps. You will use React, TypeScript and Docker every day, with PostgreSQL.',
+        );
+
+        expect(keywords).toEqual(
+            expect.arrayContaining(['React', 'TypeScript', 'Docker', 'PostgreSQL']),
+        );
+    });
+
+    it('still cuts an "About the company" block that closes the offer', () => {
+        const posting = [
+            'Acme has been building interactive maps for cities all over the world for twelve years.',
+            'We are a small team of engineers and we care about the product we ship together.',
+            'Responsibilities',
+            'You will work with React and Docker.',
+            'About the company',
+            'Acme runs on PostgreSQL and Kubernetes behind a GraphQL gateway.',
+        ].join('\n');
+
+        const keywords = extract(posting);
+
+        expect(keywords).toContain('React');
+        expect(keywords).toContain('Docker');
+        expect(keywords).not.toContain('PostgreSQL');
+        expect(keywords).not.toContain('Kubernetes');
+    });
+
     // The bugs below are open. Each test states the right result, so it starts
     // passing, and tells us, on the day the bug is fixed.
     describe('known bugs', () => {
-        it.fails('keeps the requirements after a leading "About the company"', () => {
-            const keywords = extract(
-                'Senior Developer\nAbout the company\nAcme builds maps. You will use React, TypeScript and Docker every day, with PostgreSQL.',
-            );
-
-            expect(keywords).toEqual(
-                expect.arrayContaining(['React', 'TypeScript', 'Docker', 'PostgreSQL']),
-            );
-        });
-
         it('keeps a dotted product name whole', () => {
             const keywords = extract('Node.js and Next.js');
 

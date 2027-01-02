@@ -97,9 +97,17 @@ export class LocalkeywordsExtractor {
     ];
     private static TRAILING_CUTOFF_MARKERS = [
         /benefits\s*&?\s*perks/i, /compensation\s*&?\s*benefits/i, /equal opportunity employer/i,
-        /notice to (candidates|applicants)/i, /how to apply/i, /about the company/i,
+        /notice to (candidates|applicants)/i, /how to apply/i,
         /diversity,?\s*equity/i
     ];
+
+    /**
+     * "About the company" opens as many offers as it closes: some postings
+     * present the company first and the role after. Cutting at the first match
+     * would throw away the whole offer, so this marker only counts as a tail
+     * when a requirements section comes before it.
+     */
+    private static COMPANY_PITCH_MARKERS = [/about the company/i];
 
     /**
      * Trims the company-mission-blurb intro and the benefits/EEO/legal tail
@@ -109,7 +117,7 @@ export class LocalkeywordsExtractor {
      * marker is found, the text is returned unchanged rather than guessing.
      */
     private static stripBoilerplate(text: string): string {
-        let result = text;
+        const result = text;
 
         let earliestLeadIdx = -1;
         for (const marker of this.LEADING_CUTOFF_MARKERS) {
@@ -119,11 +127,6 @@ export class LocalkeywordsExtractor {
                     earliestLeadIdx = match.index;
                 }
             }
-        }
-        // Only cut if there's a meaningful intro before the marker — avoids
-        // trimming postings that open directly with "Responsibilities:".
-        if (earliestLeadIdx > 80) {
-            result = result.slice(earliestLeadIdx);
         }
 
         let earliestTailIdx = -1;
@@ -135,11 +138,30 @@ export class LocalkeywordsExtractor {
                 }
             }
         }
-        if (earliestTailIdx > 0) {
-            result = result.slice(0, earliestTailIdx);
+        // A company pitch that opens the offer is not a tail: what follows it
+        // is the offer itself. It is only cut when a requirements section comes
+        // before it.
+        for (const marker of this.COMPANY_PITCH_MARKERS) {
+            const match = result.match(marker);
+            if (!match || match.index === undefined) continue;
+            const comesAfterRequirements = earliestLeadIdx !== -1 && match.index > earliestLeadIdx;
+            if (comesAfterRequirements && (earliestTailIdx === -1 || match.index < earliestTailIdx)) {
+                earliestTailIdx = match.index;
+            }
         }
 
-        return result;
+        // Only cut the intro if there's a meaningful one before the marker —
+        // avoids trimming postings that open directly with "Responsibilities:".
+        let stripped = result;
+        if (earliestLeadIdx > 80) {
+            stripped = result.slice(earliestLeadIdx);
+            if (earliestTailIdx !== -1) earliestTailIdx -= earliestLeadIdx;
+        }
+        if (earliestTailIdx > 0) {
+            stripped = stripped.slice(0, earliestTailIdx);
+        }
+
+        return stripped;
     }
 
     public static extractCandidates(text: string, language: Language = Language.ENGLISH): ScoredCandidate[] {
