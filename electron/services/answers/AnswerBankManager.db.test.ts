@@ -83,6 +83,16 @@ describe('specifics', () => {
     expect(specifics('Do You Have Experience With SQL?')).toBe('sql');
     expect(specifics('Do you speak French?')).toBe('french');
   });
+
+  it('treats known technologies as names whatever their case, except common short words', () => {
+    expect(specifics('How many years of experience in python?')).toBe('python');
+    expect(specifics('How many years of experience in Python?')).toBe('python');
+    expect(specifics('How many years of experience in java?')).toBe('java');
+    expect(specifics('Do you know Go?')).toBe('go');
+    expect(specifics('Are you ready to go?')).toBe('');
+    expect(specifics('Do you need rest breaks?')).toBe('');
+    expect(specifics('Do you know REST?')).toBe('rest');
+  });
 });
 
 describe('pickOption', () => {
@@ -310,7 +320,7 @@ describe('match', () => {
     }
   });
 
-  it.fails('does not match different lowercase language names without the model', async () => {
+  it('does not match different lowercase language names without the model', async () => {
     bank.capture([
       { question: 'How many years of experience in python?', answer: '4', kind: 'text' },
     ]);
@@ -319,5 +329,17 @@ describe('match', () => {
       { ref: 'java', question: 'How many years of experience in java?', kind: 'text' },
     ]);
     expect(matches).toEqual([]);
+  });
+
+  it('matches a technology name whatever its case', async () => {
+    bank.capture([
+      { question: 'Do you have experience in Python?', answer: '4', kind: 'text' },
+    ]);
+
+    const matches = await bank.match([
+      { ref: 'py', question: 'Have you experience in python?', kind: 'text' },
+      { ref: 'java', question: 'Have you experience in java?', kind: 'text' },
+    ]);
+    expect(matches.map((m) => [m.ref, m.answer])).toEqual([['py', '4']]);
   });
 });

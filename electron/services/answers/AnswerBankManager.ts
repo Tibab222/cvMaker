@@ -11,6 +11,7 @@ import {
     type SavedAnswer,
     type SavedAnswerDto,
 } from "../../../shared/answers.types";
+import { TECH_WHITELIST } from "../KeywordsExtractor/stopWords.const";
 import { questionKey } from "./questionKey";
 
 export { questionKey };
@@ -72,10 +73,13 @@ const SMALL_WORDS = new Set([
 
 const wordsOf = (question: string) => new Set(questionKey(question).split(" ").filter((word) => word && !SMALL_WORDS.has(word)));
 
+/** Known technologies that are also common words: only a capital ("Go", "REST", "C") names the technology. */
+const AMBIGUOUS_TECH = new Set(["c", "r", "go", "rest"]);
+
 /**
  * Names and numbers a question depends on: "work in Canada" is not "work in the US", "Python" is not "Java",
  * "5 years" is not "3 years". Capitalized words past the first one (unless the whole question is in Title Case),
- * and numbers.
+ * language names such as C++ and C# whatever their case, known technologies whatever their case, and numbers.
  */
 export function specifics(question: string): string {
     const words = question.match(/[cC](?:\+\+|#)|[\p{L}\p{N}]+/gu) ?? [];
@@ -86,10 +90,16 @@ export function specifics(question: string): string {
     const capitalized = rest.filter((word) => /^\p{Lu}/u.test(word));
     const titleCase = rest.length > 2 && capitalized.length / rest.length > 0.5;
     const named = titleCase ? capitalized.filter((word) => /^\p{Lu}{2,}$/u.test(word)) : capitalized;
+    // "python" is not "java", but "Python" and "python" are the same question
+    const technologies = words.filter((word) => {
+        const lower = word.toLowerCase();
+        if (!TECH_WHITELIST.has(lower)) return false;
+        return !AMBIGUOUS_TECH.has(lower) || /^\p{Lu}/u.test(word);
+    });
     const numbers = words.filter((word) => /\d/.test(word));
     // "Do you require sponsorship?" is not "Don't you require sponsorship?"
     const negation = /\b(not|never|none|pas|jamais|aucun|aucune)\b|n['’]t\b/i.test(question) ? ["(not)"] : [];
-    return [...new Set([...named, ...languages, ...numbers, ...negation].map((word) => word.toLowerCase()))].sort().join(" ");
+    return [...new Set([...named, ...languages, ...technologies, ...numbers, ...negation].map((word) => word.toLowerCase()))].sort().join(" ");
 }
 
 function wordOverlap(a: string, b: string): number {
