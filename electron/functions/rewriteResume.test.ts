@@ -188,15 +188,20 @@ describe('rewriteResume', () => {
         }), JobApplicationStatus.REVIEW);
     });
 
-    it.fails('preserves an unselected bullet even if the model includes it in the project reply', async () => {
+    it('preserves an unselected bullet even if the model includes it in the project reply', async () => {
         const options = draft();
         options.resumeData.customTexts = { 'bullet:other:text': 'My own wording' };
         answers(clock, tours, {
             bullets: [...exhibit.bullets, { bullet_id: 'other', rewritten_text: 'Unexpected edit' }],
         }, summary);
 
-        await run(options);
+        const { updates } = await run(options);
 
+        const projectUpdate = updates.find(update => update.status === Status.Rewrite_Project_Item);
+        expect(projectUpdate?.data).toEqual({
+            project_id: 'p1',
+            bullets: exhibit.bullets,
+        });
         expect(save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
             customTexts: expect.objectContaining({
                 'bullet:b1:text': 'Captioned the exhibits',
