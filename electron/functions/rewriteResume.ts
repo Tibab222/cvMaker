@@ -126,6 +126,8 @@ export async function rewriteResume({ event, options }: RewriteResumeProps): Pro
       });
 
       const parsed = parseAIJsonResponse<{ bullets: { bullet_id: string; rewritten_text: string }[] }>(rawResponse);
+      const selectedBulletIds = new Set(proj.bullets.map(b => b.bullet_id));
+      const allowedBullets = parsed.bullets.filter(b => selectedBulletIds.has(b.bullet_id));
 
       completedItems++;
 
@@ -134,11 +136,11 @@ export async function rewriteResume({ event, options }: RewriteResumeProps): Pro
         progress: { completed: completedItems, total: totalItems },
         data: {
           project_id: proj.project_id,
-          bullets: parsed.bullets
+          bullets: allowedBullets
         }
       });
 
-      for (const bullet of parsed.bullets) {
+      for (const bullet of allowedBullets) {
         updateCustomField('bullet', bullet.bullet_id, 'text', bullet.rewritten_text, customTexts);
       }
     }
