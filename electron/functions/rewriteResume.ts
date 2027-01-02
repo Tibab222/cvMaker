@@ -8,6 +8,7 @@ import { AIAnalysisStatus } from "../../shared/AIAnalysisStatus";
 import { EntityType, buildCustomKey } from "../../shared/utils";
 import { JobApplicationManager } from "../services/jobApplications/jobApplicationManager";
 import { JobApplicationStatus } from "../../shared/jobApplications.type";
+import { parseAIJsonResponse } from "../services/AI/parseAIJsonResponse";
 
 export interface RewriteResumeProps {
   event: IpcMainInvokeEvent;
@@ -22,19 +23,6 @@ export interface GenerateTopResumeOptions {
   profileContext: string;
   targetJob?: string;
   language: Language;
-}
-
-function parseAIJsonResponse<T>(rawResponse: string): T {
-    if (typeof rawResponse === 'object' && rawResponse !== null) {
-        return rawResponse as T;
-    }
-
-    if (typeof rawResponse === 'string') {
-        const cleanedJson = rawResponse.replace(/```json\n?|\n?```/g, '').trim();
-        return JSON.parse(cleanedJson) as T;
-    }
-
-    throw new Error(`Unexpected response type from AI service: ${typeof rawResponse}`);
 }
 
 const updateCustomField = (entityType: EntityType, id: string, field: string, value: string, customTexts: Record<string, string>) => {

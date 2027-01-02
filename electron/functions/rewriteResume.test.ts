@@ -161,7 +161,7 @@ describe('rewriteResume', () => {
         expect(updates.map(update => update.status)).not.toContain(Status.Success);
     });
 
-    it.fails('accepts a short introduction before the JSON', async () => {
+    it('accepts a short introduction before the JSON', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         answers('Here is the result: ' + JSON.stringify(clock), tours, exhibit, summary);
 
